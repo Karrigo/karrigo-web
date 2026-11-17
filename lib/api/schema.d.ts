@@ -105,7 +105,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/auth/me/phone": {
+    "/v1/auth/phone/change/request": {
         parameters: {
             query?: never;
             header?: never;
@@ -114,32 +114,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change the signed-in user's phone number. No code is sent to it: the current password proves the account holder; the number is saved unverified. */
-        patch: operations["AuthController_changePhone"];
-        trace?: never;
-    };
-    "/v1/auth/me/phone/code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify the phone number on file, step 1 — sends a WhatsApp code to it. */
-        post: operations["AuthController_requestPhoneCode"];
+        /** Change the signed-in user's phone number, step 1 — confirms the current password and sends one code to the NEW number only. */
+        post: operations["AuthController_requestPhoneChange"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/auth/me/phone/confirm": {
+    "/v1/auth/phone/change/confirm": {
         parameters: {
             query?: never;
             header?: never;
@@ -148,42 +131,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Verify the phone number on file, step 2 — checks the WhatsApp code and marks the number verified. */
-        post: operations["AuthController_confirmPhone"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/change/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set or change the signed-in user's email, step 1 — emails a code to the new address. The current password is required once the account already has a verified email. */
-        post: operations["AuthController_requestEmailChange"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/change/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set or change email, step 2 — verifies the code sent to the new address and marks it verified. */
-        post: operations["AuthController_confirmEmailChange"];
+        /** Change phone number, step 2 — verifies the code sent to the new number and switches the account over to it. */
+        post: operations["AuthController_confirmPhoneChange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -250,7 +199,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sign in with phone or email + password. */
+        /** Sign in with phone + password. */
         post: operations["AuthController_login"];
         delete?: never;
         options?: never;
@@ -340,6 +289,23 @@ export interface paths {
         post: operations["AuthController_uploadAvatar"];
         /** Remove the signed-in user's profile photo. */
         delete: operations["AuthController_removeAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen-auth/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a verification code to the phone number a kitchen owner will register with. */
+        post: operations["KitchenAuthController_requestOtp"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -595,6 +561,23 @@ export interface paths {
         put?: never;
         /** Delete the partner account — anonymizes the owner, kitchen and store, removes their photos and documents, and signs out every device. Needs the password and the emailed code. */
         post: operations["PartnerAccountController_deleteAccount[1]"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/store-auth/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a verification code to the phone number a store owner will register with. */
+        post: operations["StoreAuthController_requestOtp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1289,58 +1272,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/stores/follows/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's saved stores. */
-        get: operations["StoresController_listFollows"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/stores/{slug}/follow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Save a store. Saving one already saved is fine. */
-        post: operations["StoresController_follow"];
-        /** Remove a saved store. Not an error if it was not saved. */
-        delete: operations["StoresController_unfollow"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/stores/{slug}/delivery-quote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The delivery fee for one of the caller's addresses from this store. */
-        get: operations["StoresController_quoteDelivery"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/stores/{slug}": {
         parameters: {
             query?: never;
@@ -1452,23 +1383,6 @@ export interface paths {
         };
         /** The caller's own support tickets. */
         get: operations["SupportTicketsController_listMine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Active categories ordered by sortOrder then name. `type` (FOOD or GROCERY) filters; omit for both. No auth. */
-        get: operations["CategoriesController_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1663,23 +1577,6 @@ export interface paths {
         head?: never;
         /** Approve (→ ACTIVE) or suspend/reject (→ SUSPENDED) a kitchen. Writes an AuditLog row. */
         patch: operations["AdminController_updateKitchenStatus"];
-        trace?: never;
-    };
-    "/v1/admin/kitchens/{id}/verified": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set or clear the "verified" label on a kitchen, whatever its status (a SUSPENDED kitchen can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after. */
-        patch: operations["AdminController_setKitchenVerified"];
         trace?: never;
     };
     "/v1/admin/kitchens/{id}/appeal/decline": {
@@ -2402,23 +2299,6 @@ export interface paths {
         patch: operations["AdminStoresController_updateStoreStatus"];
         trace?: never;
     };
-    "/v1/admin/stores/{id}/verified": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set or clear the "verified" label on a store, whatever its status (a SUSPENDED store can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after. */
-        patch: operations["AdminStoresController_setStoreVerified"];
-        trace?: never;
-    };
     "/v1/admin/stores/{id}/appeal/decline": {
         parameters: {
             query?: never;
@@ -2451,41 +2331,6 @@ export interface paths {
         head?: never;
         /** Require (or stop requiring) the CAC certificate before this store can be approved. Writes an AuditLog row. */
         patch: operations["AdminStoresController_setStoreRequiresCac"];
-        trace?: never;
-    };
-    "/v1/admin/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every category including deactivated ones. `?type=` filters. Any admin role. */
-        get: operations["AdminCategoriesController_list"];
-        put?: never;
-        /** Create a category. Names are unique per type, ignoring case. SUPER_ADMIN only. Writes an AuditLog row. */
-        post: operations["AdminCategoriesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Rename, reorder, or (de)activate a category. Categories are never deleted. SUPER_ADMIN only. Writes an AuditLog row. */
-        patch: operations["AdminCategoriesController_update"];
         trace?: never;
     };
     "/v1/reviews": {
@@ -2561,7 +2406,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A kitchen's public page — profile plus its food menu; flagged items omitted. */
+        /** A kitchen's public page for one side (?type=, default FOOD) — profile plus that side's menu; flagged items omitted. */
         get: operations["KitchensController_getBySlug"];
         put?: never;
         post?: never;
@@ -3106,7 +2951,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/kitchen-console/kitchen/order-alert-phone": {
+    "/v1/kitchen-console/kitchen/order-alert-phone/otp/request": {
         parameters: {
             query?: never;
             header?: never;
@@ -3115,12 +2960,29 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        /** Send a WhatsApp code to the dedicated order-alert number (step 1 of verification). OWNER only. */
+        post: operations["KitchenConsoleController_requestOrderAlertPhoneOtp"];
         delete?: never;
         options?: never;
         head?: never;
-        /** Save the dedicated order-alert number. No code is sent to it (the app asks for it twice); saving it makes calling ready. OWNER only. */
-        patch: operations["KitchenConsoleController_setOrderAlertPhone"];
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen-console/kitchen/order-alert-phone/otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify the dedicated order-alert number with the code just sent to it (step 2). Saves the number with a fresh verification timestamp; a wrong or foreign code saves nothing. OWNER only. */
+        post: operations["KitchenConsoleController_verifyOrderAlertPhoneOtp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/kitchen-console/kitchen/order-alert-phone/call-permission": {
@@ -3135,41 +2997,6 @@ export interface paths {
         /** Request WhatsApp call permission: sends the approved permission template to the verified dedicated number and records REQUESTED (step 3). Only the signed reply webhook records GRANTED or DENIED — sending or reading the request never counts as a grant. Code path only while calling is disabled (503 until enabled). OWNER only. */
         post: operations["KitchenConsoleController_requestOrderCallPermission"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/favourites/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in customer's saved dishes and products, newest first. */
-        get: operations["FavouritesController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/favourites/items/{kind}/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Save a dish (kind=dish) or store product (kind=product). */
-        post: operations["FavouritesController_add"];
-        /** Remove a saved dish or product. Not an error if it was not saved. */
-        delete: operations["FavouritesController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3243,58 +3070,6 @@ export interface paths {
         head?: never;
         /** Update one of the caller's addresses. */
         patch: operations["AddressesController_update"];
-        trace?: never;
-    };
-    "/v1/users/me/tag": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set or change your tag (case-insensitive, stored lowercase). Changing it is limited to once per 30 days; the first set and re-sending your current tag are free. */
-        put: operations["UserTagController_setTag"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/users/by-tag/{tag}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Look up a user by tag: display name and avatar only. 404 for unknown, inactive and non-customer accounts. */
-        get: operations["UserTagController_lookup"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/users/me/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in customer's settings. */
-        get: operations["UserTagController_getSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update settings, e.g. allowOrdersFromOthers. */
-        patch: operations["UserTagController_updateSettings"];
         trace?: never;
     };
     "/v1/areas": {
@@ -3383,23 +3158,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/orders/incoming": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Gift orders other people sent to the caller, most recent first. Paid orders only. Recipient view: full delivery address, sender display name and gift message. */
-        get: operations["OrdersController_incoming"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/orders/{id}": {
         parameters: {
             query?: never;
@@ -3407,7 +3165,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One order, in full detail. The sender of a gift order sees only the delivery area and the recipient display name; the recipient sees the full order once it is paid. */
+        /** One order, in full detail. */
         get: operations["OrdersController_detail"];
         put?: never;
         post?: never;
@@ -3432,23 +3190,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{id}/recipient-note": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Recipient of a paid gift order: leave delivery instructions for the rider. The address itself can't be changed. Empty clears the note. */
-        patch: operations["OrdersController_setRecipientNote"];
         trace?: never;
     };
     "/v1/orders/{id}/report-not-received": {
@@ -3628,7 +3369,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Orders waiting for a rider right now (paid, not yet taken), in the same shape as a 'trip:offer'. Lets a rider pick up orders that were offered before they came online or that they missed. Gift orders (isGift) carry the area and coarse coordinates only, plus a server-side dropoffDistanceKm; the full address comes once the rider accepts. */
+        /** Orders waiting for a rider right now (paid, not yet taken), in the same shape as a 'trip:offer'. Lets a rider pick up orders that were offered before they came online or that they missed. */
         get: operations["RidersController_listOpenOrders"];
         put?: never;
         post?: never;
@@ -3825,6 +3566,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active categories ordered by sortOrder then name. `type` (FOOD or GROCERY) filters; omit for both. No auth. */
+        get: operations["CategoriesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every category including deactivated ones. `?type=` filters. Any admin role. */
+        get: operations["AdminCategoriesController_list"];
+        put?: never;
+        /** Create a category. Names are unique per type, ignoring case. SUPER_ADMIN only. Writes an AuditLog row. */
+        post: operations["AdminCategoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, reorder, or (de)activate a category. Categories are never deleted. SUPER_ADMIN only. Writes an AuditLog row. */
+        patch: operations["AdminCategoriesController_update"];
+        trace?: never;
+    };
+    "/v1/admin/kitchens/{id}/verified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set or clear the "verified" label on a kitchen, whatever its status (a SUSPENDED kitchen can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after. */
+        patch: operations["AdminController_setKitchenVerified"];
+        trace?: never;
+    };
+    "/v1/admin/stores/{id}/verified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set or clear the "verified" label on a store, whatever its status (a SUSPENDED store can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after. */
+        patch: operations["AdminStoresController_setStoreVerified"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3864,66 +3691,43 @@ export interface components {
             enabled: boolean;
         };
         RequestOtpDto: {
-            /** Format: email */
-            email: string;
+            phone: string;
             /** @enum {string} */
             intent: "signup" | "reset";
+            channel?: string;
         };
         RequestOtpResponseDto: Record<string, never>;
-        ChangePhoneDto: {
-            phone: string;
-            currentPassword?: string;
+        RequestPhoneChangeDto: {
+            newPhone: string;
+            currentPassword: string;
+        };
+        ConfirmPhoneChangeDto: {
+            newPhone: string;
+            code: string;
         };
         UserResponseDto: {
             id: string;
-            phone: string | null;
+            phone: string;
             email: string | null;
             /** @enum {string} */
             role: "CUSTOMER" | "RIDER";
             name: string | null;
             avatarUrl: string | null;
             isPhoneVerified: boolean;
-            /**
-             * Format: date-time
-             * @description When the email was proved with a code; null for an address typed without one.
-             */
-            emailVerifiedAt: string | null;
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "DELETED";
             /** @description Admin-granted store credit, auto-applied in full at the customer's next checkout. */
             creditBalanceNaira: number;
-            /** @description Shareable handle (lowercase), null until the user picks one. */
-            tag: string | null;
-            /**
-             * Format: date-time
-             * @description When the tag was last set; drives the 30-day change limit.
-             */
-            tagChangedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
         };
-        ConfirmPhoneDto: {
-            code: string;
-        };
-        RequestEmailChangeDto: {
-            /** Format: email */
-            email: string;
-            /** @description Required once the account already has a verified email; an account adding its first one needs only its session. */
-            currentPassword?: string;
-        };
-        ConfirmEmailChangeDto: {
-            /** Format: email */
-            email: string;
-            code: string;
-        };
         DeleteAccountDto: {
             currentPassword: string;
         };
         VerifyOtpDto: {
-            /** Format: email */
-            email: string;
+            phone: string;
             code: string;
         };
         PhoneVerifiedResponseDto: {
@@ -3940,8 +3744,7 @@ export interface components {
             refreshToken: string;
         };
         LoginDto: {
-            /** @description The account's email address. */
-            identifier: string;
+            phone: string;
             password: string;
         };
         ChangePasswordDto: {
@@ -3956,6 +3759,10 @@ export interface components {
             /** Format: email */
             email?: string;
         };
+        RequestKitchenOtpDto: {
+            phone: string;
+            channel?: string;
+        };
         RequestKitchenEmailOtpDto: {
             /** Format: email */
             email: string;
@@ -3967,8 +3774,7 @@ export interface components {
             emailOtpCode: string;
             password: string;
             phone: string;
-            /** @description Older builds still send a phone code; it is ignored. */
-            otpCode?: string;
+            otpCode: string;
             kitchenName: string;
             cuisine?: string;
             areaId: string;
@@ -3993,17 +3799,15 @@ export interface components {
             missing: ("LOCATION" | "RIDER_FEE")[];
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
-            /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            /** @description What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done. */
+            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
             servesFood: boolean;
-            /** @deprecated */
             servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
@@ -4030,8 +3834,6 @@ export interface components {
             reviewedAt: string | null;
             /** @description Admin-verified label; independent of status. */
             verified: boolean;
-            /** @description Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more. */
-            completedOrdersCount?: number;
             payoutBankCode: string | null;
             payoutAccountNumber: string | null;
             payoutAccountName: string | null;
@@ -4122,8 +3924,7 @@ export interface components {
             emailOtpCode: string;
             password: string;
             phone: string;
-            /** @description Older builds still send a phone code; it is ignored. */
-            otpCode?: string;
+            otpCode: string;
             storeName: string;
             areaId: string;
         };
@@ -4213,8 +4014,6 @@ export interface components {
             requiresCac: boolean;
             /** Format: date-time */
             reviewedAt: string | null;
-            /** @description Admin-verified label; independent of status. */
-            verified: boolean;
             payoutBankCode: string | null;
             payoutAccountNumber: string | null;
             payoutAccountName: string | null;
@@ -4226,8 +4025,8 @@ export interface components {
             missing: ("LOCATION" | "RIDER_FEE")[];
             /** @description Verification photos uploaded so far; the store needs exactly STORE_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
-            /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "PRODUCT")[];
+            /** @description What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done. */
+            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the store's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
@@ -4300,14 +4099,7 @@ export interface components {
              */
             reason: string;
         };
-        ItemCategoryDto: {
-            id: string;
-            name: string;
-            slug: string;
-        };
         StoreProductResponseDto: {
-            /** @description Empty when uncategorised. */
-            categories: components["schemas"]["ItemCategoryDto"][];
             id: string;
             storeId: string;
             sectionId: string;
@@ -4372,8 +4164,6 @@ export interface components {
             }[];
             unit?: string;
             sortOrder?: number;
-            /** @description Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged. */
-            categoryIds?: string[];
         };
         UpdateStoreProductDto: {
             sectionId?: string;
@@ -4389,8 +4179,6 @@ export interface components {
             unit?: string;
             isSoldOut?: boolean;
             sortOrder?: number;
-            /** @description Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged. */
-            categoryIds?: string[];
         };
         StoreOrderItemResponseDto: {
             id: string;
@@ -4528,10 +4316,6 @@ export interface components {
             noticeText: string | null;
             minOrderNaira: number | null;
             maxItemsPerOrder: number | null;
-            /** @description Admin-verified label; independent of status. */
-            verified: boolean;
-            /** @description Delivered orders, computed on read. Clients show it only at 10 or more. */
-            completedOrdersCount: number;
         };
         StorePublicProductDto: {
             id: string;
@@ -4542,8 +4326,6 @@ export interface components {
             imageUrl: string | null;
             unit: string | null;
             isSoldOut: boolean;
-            /** @description Empty when uncategorised. */
-            categories: components["schemas"]["ItemCategoryDto"][];
         };
         StorePublicSectionDto: {
             id: string;
@@ -4561,10 +4343,6 @@ export interface components {
             noticeText: string | null;
             minOrderNaira: number | null;
             maxItemsPerOrder: number | null;
-            /** @description Admin-verified label; independent of status. */
-            verified: boolean;
-            /** @description Delivered orders, computed on read. Clients show it only at 10 or more. */
-            completedOrdersCount: number;
             sections: components["schemas"]["StorePublicSectionDto"][];
         };
         BankResponseDto: {
@@ -4589,16 +4367,6 @@ export interface components {
             channel?: "WHATSAPP" | "IN_APP";
             subject: string;
             body?: string;
-        };
-        CategoryResponseDto: {
-            id: string;
-            /** @example Soups */
-            name: string;
-            /** @example soups */
-            slug: string;
-            /** @enum {string} */
-            type: "FOOD" | "GROCERY";
-            sortOrder: number;
         };
         AdminLoginDto: {
             /** Format: email */
@@ -4710,17 +4478,15 @@ export interface components {
             missing: ("LOCATION" | "RIDER_FEE")[];
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
-            /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            /** @description What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done. */
+            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
             servesFood: boolean;
-            /** @deprecated */
             servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
@@ -4747,8 +4513,6 @@ export interface components {
             reviewedAt: string | null;
             /** @description Admin-verified label; independent of status. */
             verified: boolean;
-            /** @description Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more. */
-            completedOrdersCount?: number;
             payoutBankCode: string | null;
             payoutAccountNumber: string | null;
             payoutAccountName: string | null;
@@ -4787,9 +4551,6 @@ export interface components {
             /** @description Required (non-blank) when suspending; the service enforces that. */
             note?: string;
         };
-        UpdateVerifiedDto: {
-            verified: boolean;
-        };
         DeclineAppealDto: {
             response: string;
         };
@@ -4804,8 +4565,6 @@ export interface components {
             tone: string;
         };
         MenuItemResponseDto: {
-            /** @description Empty when uncategorised. */
-            categories: components["schemas"]["ItemCategoryDto"][];
             /**
              * Format: date-time
              * @description Set while an admin flag hides the item; null otherwise.
@@ -6143,36 +5902,6 @@ export interface components {
             /** @description Required (non-blank) when suspending; the service enforces that. */
             note?: string;
         };
-        AdminCategoryResponseDto: {
-            id: string;
-            /** @example Soups */
-            name: string;
-            /** @example soups */
-            slug: string;
-            /** @enum {string} */
-            type: "FOOD" | "GROCERY";
-            sortOrder: number;
-            isActive: boolean;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CreateCategoryDto: {
-            /** @example Soups */
-            name: string;
-            /**
-             * @description FOOD for dishes, GROCERY for store products.
-             * @enum {string}
-             */
-            type: "FOOD" | "GROCERY";
-            /** @default 0 */
-            sortOrder: number;
-        };
-        UpdateCategoryDto: {
-            name?: string;
-            sortOrder?: number;
-            /** @description false deactivates; rows are never deleted. */
-            isActive?: boolean;
-        };
         SubmitReviewDto: {
             orderId: string;
             /** @enum {string} */
@@ -6225,17 +5954,15 @@ export interface components {
             missing: ("LOCATION" | "RIDER_FEE")[];
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
-            /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            /** @description What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done. */
+            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
             servesFood: boolean;
-            /** @deprecated */
             servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
@@ -6262,8 +5989,6 @@ export interface components {
             reviewedAt: string | null;
             /** @description Admin-verified label; independent of status. */
             verified: boolean;
-            /** @description Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more. */
-            completedOrdersCount?: number;
             payoutBankCode: string | null;
             payoutAccountNumber: string | null;
             payoutAccountName: string | null;
@@ -6303,9 +6028,7 @@ export interface components {
             noticeText?: string;
             riderBaseFeeNaira?: number;
             isOpen?: boolean;
-            /** @deprecated */
             servesFood?: boolean;
-            /** @deprecated */
             servesGrocery?: boolean;
         };
         RegisterBusinessStoreDto: {
@@ -6380,7 +6103,7 @@ export interface components {
             note?: string;
             sortOrder?: number;
             /**
-             * @deprecated
+             * @description Required when the kitchen serves both sides; forced to the single side otherwise. Immutable after creation.
              * @enum {string}
              */
             type?: "FOOD" | "GROCERY";
@@ -6412,8 +6135,6 @@ export interface components {
             }[];
             unit?: string;
             sortOrder?: number;
-            /** @description Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged. */
-            categoryIds?: string[];
         };
         UpdateMenuItemDto: {
             sectionId?: string;
@@ -6428,8 +6149,6 @@ export interface components {
             }[];
             unit?: string;
             sortOrder?: number;
-            /** @description Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged. */
-            categoryIds?: string[];
             isSoldOut?: boolean;
         };
         KitchenRiderSummaryDto: {
@@ -6526,26 +6245,12 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        OrderAlertPhoneDto: {
+        RequestOrderAlertPhoneOtpDto: {
             phone: string;
         };
-        FavouriteItemVendorDto: {
-            /** @description Slug of the kitchen or store that sells it. */
-            slug: string;
-            name: string;
-            /** @enum {string} */
-            type: "kitchen" | "store";
-        };
-        FavouriteItemResponseDto: {
-            /** @enum {string} */
-            kind: "dish" | "product";
-            /** @description The MenuItem id (dish) or StoreProduct id (product). */
-            id: string;
-            name: string;
-            priceNaira: number;
-            imageUrl: string | null;
-            isSoldOut: boolean;
-            vendor: components["schemas"]["FavouriteItemVendorDto"];
+        VerifyOrderAlertPhoneOtpDto: {
+            phone: string;
+            code: string;
         };
         AddressResponseDto: {
             id: string;
@@ -6590,27 +6295,6 @@ export interface components {
             isDefault?: boolean;
             instructions?: string;
         };
-        SetTagDto: {
-            /** @description Case-insensitive; stored lowercase. 3-20 letters, digits or underscores. */
-            tag: string;
-        };
-        SetTagResponseDto: {
-            tag: string;
-            /** Format: date-time */
-            tagChangedAt: string | null;
-        };
-        TagLookupResponseDto: {
-            tag: string;
-            displayName: string;
-            avatarUrl: string | null;
-        };
-        UserSettingsResponseDto: {
-            allowOrdersFromOthers: boolean;
-        };
-        UpdateUserSettingsDto: {
-            /** @description When false, other customers cannot place an order for this user. */
-            allowOrdersFromOthers?: boolean;
-        };
         AreaResponseDto: {
             id: string;
             /** @example High Level */
@@ -6627,7 +6311,7 @@ export interface components {
         };
         PublicTrackingRiderDto: {
             firstName: string | null;
-            /** @description Only while the order is on the road; null before pickup, after delivery, and always on gift orders. */
+            /** @description Only while the order is on the road; null before pickup and after delivery. */
             lat: number | null;
             lng: number | null;
         };
@@ -6641,7 +6325,7 @@ export interface components {
             deliveredAt: string | null;
             kitchens: components["schemas"]["PublicTrackingKitchenDto"][];
             rider: components["schemas"]["PublicTrackingRiderDto"] | null;
-            /** @description Rough minutes until arrival, from the rider's distance to the drop-off. Null unless the rider is on the road with a known position; always null on gift orders. */
+            /** @description Rough minutes until arrival, from the rider's distance to the drop-off. Null unless the rider is on the road with a known position. */
             etaMinutes: number | null;
         };
         PublicStatsResponseDto: {
@@ -6662,16 +6346,7 @@ export interface components {
             qty: number;
         };
         PlaceOrderDto: {
-            /** @description Required unless recipientTag is set; ignored when it is (gift orders use the recipient's default address). */
-            addressId?: string;
-            /** @description Send this order to another customer by tag. Format is checked server-side. */
-            recipientTag?: string;
-            /**
-             * @description Shown to the recipient. Control and bidi-override characters are stripped
-             *     and it is trimmed BEFORE the length check (200 UTF-16 code units, so an
-             *     emoji counts as 2). Ignored without recipientTag; blank is stored as null.
-             */
-            giftMessage?: string;
+            addressId: string;
             items: components["schemas"]["OrderLineInputDto"][];
             promoCode?: string;
             /**
@@ -6681,9 +6356,6 @@ export interface components {
             provider: "PAYSTACK";
             /** @enum {string} */
             channel?: "CARD" | "BANK_TRANSFER" | "USSD";
-        };
-        OrderAreaOnlyAddressDto: {
-            area: string;
         };
         PaymentResponseDto: {
             id: string;
@@ -6729,23 +6401,6 @@ export interface components {
             kitchen: components["schemas"]["KitchenResponseDto"];
             items: components["schemas"]["OrderItemResponseDto"][];
         };
-        OrderDetailStoreDto: {
-            id: string;
-            slug: string;
-            name: string;
-            area: string | null;
-            heroImageUrl: string | null;
-            isOpen: boolean;
-            noticeText: string | null;
-            minOrderNaira: number | null;
-            maxItemsPerOrder: number | null;
-            /** @description Admin-verified label; independent of status. */
-            verified: boolean;
-            /** @description Delivered orders, computed on read. Clients show it only at 10 or more. */
-            completedOrdersCount: number;
-            lat: number | null;
-            lng: number | null;
-        };
         OrderDetailStoreOrderDto: {
             /** @enum {string} */
             status: "PLACED" | "ACCEPTED" | "PREPARING" | "READY" | "PICKED_UP" | "CANCELLED";
@@ -6764,7 +6419,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-            store: components["schemas"]["OrderDetailStoreDto"];
+            store: components["schemas"]["StorePublicResponseDto"];
             items: components["schemas"]["StoreOrderItemResponseDto"][];
         };
         OrderDetailRiderDto: {
@@ -6782,6 +6437,7 @@ export interface components {
             trackingToken: string | null;
             customerId: string;
             riderId: string | null;
+            addressId: string;
             /** @enum {string} */
             status: "PLACED" | "AWAITING_PAYMENT" | "ACCEPTED" | "PREPARING" | "READY" | "PICKED_UP" | "DELIVERING" | "DELIVERED" | "CANCELLED" | "REFUNDED";
             subtotalNaira: number;
@@ -6836,22 +6492,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-            /** @description The delivery address id. Left out for the sender of a gift order. */
-            addressId?: string;
-            /** @description The full address, except for the sender of a gift order, who gets `{ area }` only. */
-            address: components["schemas"]["AddressResponseDto"] | components["schemas"]["OrderAreaOnlyAddressDto"];
-            /** @description Gift orders only: the recipient user id. Null otherwise. */
-            recipientId?: string | null;
-            /** @description The gift message, if the sender wrote one. Null otherwise. */
-            giftMessage?: string | null;
-            /** @description The recipient's own delivery instructions. Never sent to the gift sender. */
-            recipientNote?: string | null;
-            /** @description True on gift orders. Absent on ordinary orders. */
-            isGift?: boolean;
-            /** @description Sender view of a gift order: the recipient's display name (no phone, no address). */
-            recipientDisplayName?: string | null;
-            /** @description Recipient view of a gift order: the sender's display name. */
-            senderDisplayName?: string | null;
+            address: components["schemas"]["AddressResponseDto"];
             payments: components["schemas"]["PaymentResponseDto"][];
             kitchenOrders: components["schemas"]["OrderDetailKitchenOrderDto"][];
             /** @description One slice per store in the order; empty for an all-kitchen order. */
@@ -6861,10 +6502,6 @@ export interface components {
         ValidatePromoDto: {
             code: string;
             subtotalNaira: number;
-        };
-        RecipientNoteDto: {
-            /** @description Delivery instructions for the rider, from the person receiving a gift order. Empty clears it. */
-            note: string;
         };
         ReportNotReceivedDto: {
             /** @description What happened, in the customer's words. Optional. */
@@ -6907,10 +6544,8 @@ export interface components {
             updatedAt: string;
             name: string | null;
             avatarUrl: string | null;
-            /** @description The contact phone number, from the linked User. Null until added. */
-            phone: string | null;
-            /** @description Whether the number was proved with a WhatsApp code. */
-            phoneVerified: boolean;
+            /** @description The login phone number, from the linked User. */
+            phone: string;
             deliveredOrdersCount: number;
         };
         SetRiderStatusDto: {
@@ -6983,7 +6618,7 @@ export interface components {
             deliveredAt: string | null;
         };
         AcceptedOrderCustomerDto: {
-            phone: string | null;
+            phone: string;
             name: string | null;
         };
         AcceptedOrderKitchenOrderDto: {
@@ -7092,6 +6727,54 @@ export interface components {
         };
         ReportProblemDto: {
             reason: string;
+        };
+        ItemCategoryDto: {
+            id: string;
+            name: string;
+            slug: string;
+        };
+        CategoryResponseDto: {
+            id: string;
+            /** @example Soups */
+            name: string;
+            /** @example soups */
+            slug: string;
+            /** @enum {string} */
+            type: "FOOD" | "GROCERY";
+            sortOrder: number;
+        };
+        AdminCategoryResponseDto: {
+            id: string;
+            /** @example Soups */
+            name: string;
+            /** @example soups */
+            slug: string;
+            /** @enum {string} */
+            type: "FOOD" | "GROCERY";
+            sortOrder: number;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateCategoryDto: {
+            /** @example Soups */
+            name: string;
+            /**
+             * @description FOOD for dishes, GROCERY for store products.
+             * @enum {string}
+             */
+            type: "FOOD" | "GROCERY";
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateCategoryDto: {
+            name?: string;
+            sortOrder?: number;
+            /** @description false deactivates; rows are never deleted. */
+            isActive?: boolean;
+        };
+        UpdateVerifiedDto: {
+            verified: boolean;
         };
     };
     responses: never;
@@ -7293,7 +6976,7 @@ export interface operations {
             };
         };
     };
-    AuthController_changePhone: {
+    AuthController_requestPhoneChange: {
         parameters: {
             query?: never;
             header?: never;
@@ -7302,7 +6985,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangePhoneDto"];
+                "application/json": components["schemas"]["RequestPhoneChangeDto"];
             };
         };
         responses: {
@@ -7311,7 +6994,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
+                    "application/json": components["schemas"]["RequestOtpResponseDto"];
                 };
             };
             /** @description Current password is incorrect. */
@@ -7330,26 +7013,7 @@ export interface operations {
             };
         };
     };
-    AuthController_requestPhoneCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOtpResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_confirmPhone: {
+    AuthController_confirmPhoneChange: {
         parameters: {
             query?: never;
             header?: never;
@@ -7358,7 +7022,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ConfirmPhoneDto"];
+                "application/json": components["schemas"]["ConfirmPhoneChangeDto"];
             };
         };
         responses: {
@@ -7370,67 +7034,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserResponseDto"];
                 };
             };
-        };
-    };
-    AuthController_requestEmailChange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestEmailChangeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOtpResponseDto"];
-                };
-            };
-            /** @description Current password missing or incorrect. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description That email is already linked to another account. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthController_confirmEmailChange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmEmailChangeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
-                };
-            };
-            /** @description The email was claimed by another account in between. */
+            /** @description The number was claimed by another account in between. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7757,6 +7361,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserResponseDto"];
                 };
+            };
+        };
+    };
+    KitchenAuthController_requestOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestKitchenOtpDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        resendCooldownSeconds?: number;
+                    };
+                };
+            };
+            /** @description That phone number is already verified on a kitchen account. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8217,6 +7853,38 @@ export interface operations {
                 content?: never;
             };
             /** @description ORDERS_IN_PROGRESS or PAYOUT_OUTSTANDING. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StoreAuthController_requestOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestKitchenOtpDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        resendCooldownSeconds?: number;
+                    };
+                };
+            };
+            /** @description That phone number is already verified on a partner account. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9923,12 +9591,7 @@ export interface operations {
     };
     StoresController_list: {
         parameters: {
-            query?: {
-                /** @description Only stores with at least one product in this category. An unknown id returns an empty list. */
-                categoryId?: string;
-                /** @description true: only verified stores; false: only unverified ones. Omit for both. */
-                verified?: boolean;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -9942,108 +9605,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StorePublicResponseDto"][];
                 };
-            };
-        };
-    };
-    StoresController_listFollows: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    StoresController_follow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-            /** @description Store not found or not ACTIVE. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    StoresController_unfollow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    StoresController_quoteDelivery: {
-        parameters: {
-            query?: {
-                /** @description One of the caller's saved addresses. Required unless recipientTag is set, and ignored when it is. */
-                addressId?: string;
-                /** @description Quote a gift order to this customer's default address. The response carries the fee only (distanceKm is null). */
-                recipientTag?: string;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        feeNaira?: number;
-                        distanceKm?: number | null;
-                    };
-                };
-            };
-            /** @description Store not found or not ACTIVE, or the address isn't the caller's. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -10273,41 +9834,11 @@ export interface operations {
             };
         };
     };
-    CategoriesController_list: {
-        parameters: {
-            query?: {
-                /** @description Defaults to FOOD. */
-                type?: "FOOD" | "GROCERY";
-                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
-                categoryId?: string;
-                /** @description true: only verified vendors; false: only unverified ones. Omit for both. */
-                verified?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryResponseDto"][];
-                };
-            };
-        };
-    };
     CatalogController_get: {
         parameters: {
             query?: {
                 /** @description Defaults to FOOD. */
                 type?: "FOOD" | "GROCERY";
-                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
-                categoryId?: string;
-                /** @description true: only verified vendors; false: only unverified ones. Omit for both. */
-                verified?: boolean;
             };
             header?: never;
             path?: never;
@@ -10686,52 +10217,6 @@ export interface operations {
             };
             /** @description Missing or invalid admin access token. */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Kitchen not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_setKitchenVerified: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVerifiedDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KitchenResponseDto"];
-                };
-            };
-            /** @description Missing or invalid admin access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requires SUPER_ADMIN. */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12719,52 +12204,6 @@ export interface operations {
             };
         };
     };
-    AdminStoresController_setStoreVerified: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVerifiedDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreResponseDto"];
-                };
-            };
-            /** @description Missing or invalid admin access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requires SUPER_ADMIN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Store not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AdminStoresController_declineStoreAppeal: {
         parameters: {
             query?: never;
@@ -12843,150 +12282,6 @@ export interface operations {
             };
         };
     };
-    AdminCategoriesController_list: {
-        parameters: {
-            query?: {
-                /** @description Defaults to FOOD. */
-                type?: "FOOD" | "GROCERY";
-                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
-                categoryId?: string;
-                /** @description true: only verified vendors; false: only unverified ones. Omit for both. */
-                verified?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminCategoryResponseDto"][];
-                };
-            };
-            /** @description Missing or invalid admin access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminCategoriesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategoryDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminCategoryResponseDto"];
-                };
-            };
-            /** @description Validation failed. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or invalid admin access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requires SUPER_ADMIN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A category with this name already exists. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminCategoriesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminCategoryResponseDto"];
-                };
-            };
-            /** @description Validation failed. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or invalid admin access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requires SUPER_ADMIN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Category not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A category with this name already exists. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     ReviewsController_submit: {
         parameters: {
             query?: never;
@@ -13043,10 +12338,6 @@ export interface operations {
             query?: {
                 /** @description Defaults to FOOD. */
                 type?: "FOOD" | "GROCERY";
-                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
-                categoryId?: string;
-                /** @description true: only verified vendors; false: only unverified ones. Omit for both. */
-                verified?: boolean;
             };
             header?: never;
             path?: never;
@@ -13129,7 +12420,10 @@ export interface operations {
     };
     KitchensController_getBySlug: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Defaults to FOOD. */
+                type?: "FOOD" | "GROCERY";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -13146,7 +12440,7 @@ export interface operations {
                     "application/json": components["schemas"]["KitchenWithMenuResponseDto"];
                 };
             };
-            /** @description Kitchen not found or not ACTIVE. */
+            /** @description Kitchen not found, not ACTIVE, or does not serve the requested side. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -13157,11 +12451,9 @@ export interface operations {
     };
     KitchensController_quoteDelivery: {
         parameters: {
-            query?: {
-                /** @description One of the caller's saved addresses. Required unless recipientTag is set, and ignored when it is. */
-                addressId?: string;
-                /** @description Quote a gift order to this customer's default address. The response carries the fee only (distanceKm is null). */
-                recipientTag?: string;
+            query: {
+                /** @description One of the caller's saved addresses. */
+                addressId: string;
             };
             header?: never;
             path: {
@@ -14591,7 +13883,7 @@ export interface operations {
             };
         };
     };
-    KitchenConsoleController_setOrderAlertPhone: {
+    KitchenConsoleController_requestOrderAlertPhoneOtp: {
         parameters: {
             query?: never;
             header?: never;
@@ -14600,7 +13892,50 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OrderAlertPhoneDto"];
+                "application/json": components["schemas"]["RequestOrderAlertPhoneOtpDto"];
+            };
+        };
+        responses: {
+            /** @description `{ resendCooldownSeconds }`, plus `testCode` for allowlisted test numbers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a valid Nigerian phone number. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid kitchen access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is STAFF, not OWNER. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KitchenConsoleController_verifyOrderAlertPhoneOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyOrderAlertPhoneOtpDto"];
             };
         };
         responses: {
@@ -14611,7 +13946,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not a valid Nigerian phone number. */
+            /** @description Expired code or invalid input. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -14659,72 +13994,6 @@ export interface operations {
             };
             /** @description No verified dedicated number to send the request to. */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FavouritesController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FavouriteItemResponseDto"][];
-                };
-            };
-        };
-    };
-    FavouritesController_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kind: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such item, or it is not on sale. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FavouritesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kind: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14916,148 +14185,6 @@ export interface operations {
             };
         };
     };
-    UserTagController_setTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetTagDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetTagResponseDto"];
-                };
-            };
-            /** @description Bad format, reserved word, or the 30-day cooldown is active. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The tag is taken. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserTagController_lookup: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tag: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TagLookupResponseDto"];
-                };
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such user. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Lookup limit reached. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserTagController_getSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettingsResponseDto"];
-                };
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserTagController_updateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateUserSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettingsResponseDto"];
-                };
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AreasController_list: {
         parameters: {
             query?: never;
@@ -15172,7 +14299,7 @@ export interface operations {
                     "application/json": components["schemas"]["OrderWithDetailsResponseDto"];
                 };
             };
-            /** @description provider must be PAYSTACK (no cash on delivery), channel is required, or an item is unavailable/sold out. With recipientTag: no such customer, yourself, the recipient isn't accepting orders from others, or they can't be delivered to right now. */
+            /** @description provider must be PAYSTACK (no cash on delivery), channel is required, or an item is unavailable/sold out. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -15242,32 +14369,6 @@ export interface operations {
             };
         };
     };
-    OrdersController_incoming: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderWithDetailsResponseDto"][];
-                };
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     OrdersController_detail: {
         parameters: {
             query?: never;
@@ -15294,7 +14395,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Order doesn't exist, isn't the caller's, or is a gift to the caller that isn't paid yet. */
+            /** @description Order doesn't exist or belongs to another customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -15329,7 +14430,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Order doesn't exist or isn't the caller's to confirm: for a gift order only the recipient may, once it is paid. */
+            /** @description Order doesn't exist or isn't the caller's. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -15337,52 +14438,6 @@ export interface operations {
                 content?: never;
             };
             /** @description Not delivered yet, or the delivery was already confirmed or reported. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    OrdersController_setRecipientNote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecipientNoteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderWithDetailsResponseDto"];
-                };
-            };
-            /** @description Missing or invalid access token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not a paid gift order the caller is the recipient of. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The order is already delivered or closed. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -15421,7 +14476,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Order doesn't exist or isn't the caller's to confirm: for a gift order only the recipient may, once it is paid. */
+            /** @description Order doesn't exist or isn't the caller's. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -15812,9 +14867,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
+                content?: never;
             };
             /** @description Missing or invalid access token. */
             401: {
@@ -16278,6 +15331,264 @@ export interface operations {
                 content?: never;
             };
             /** @description Order doesn't exist or isn't assigned to this rider. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_list: {
+        parameters: {
+            query?: {
+                /** @description Defaults to FOOD. */
+                type?: "FOOD" | "GROCERY";
+                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
+                categoryId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminCategoriesController_list: {
+        parameters: {
+            query?: {
+                /** @description Defaults to FOOD. */
+                type?: "FOOD" | "GROCERY";
+                /** @description Only vendors with at least one item in this category. An unknown id returns an empty list. */
+                categoryId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryResponseDto"][];
+                };
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryResponseDto"];
+                };
+            };
+            /** @description Validation failed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires SUPER_ADMIN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A category with this name already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryResponseDto"];
+                };
+            };
+            /** @description Validation failed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires SUPER_ADMIN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Category not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A category with this name already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_setKitchenVerified: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVerifiedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenResponseDto"];
+                };
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires SUPER_ADMIN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Kitchen not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminStoresController_setStoreVerified: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVerifiedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreResponseDto"];
+                };
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires SUPER_ADMIN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Store not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
