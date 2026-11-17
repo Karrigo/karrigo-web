@@ -53,8 +53,6 @@ export type Kitchen = {
   missing: ("LOCATION" | "RIDER_FEE")[];
   /** How many of the 6 verification photos are uploaded. */
   verificationPhotoCount: number;
-  servesFood: boolean;
-  servesGrocery: boolean;
   sections: MenuSection[];
 };
 

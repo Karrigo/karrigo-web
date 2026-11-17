@@ -12,7 +12,6 @@ export default async function KitchenMenuPage() {
       categories={categories}
       kitchenName={kitchen.name}
       sections={kitchen.sections}
-      servesFood={kitchen.servesFood}
-      servesGrocery={kitchen.servesGrocery}
+      side="FOOD"
     />;
 }

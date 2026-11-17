@@ -38,8 +38,7 @@ export default async function StoreProductsPage() {
       kitchenName={store.name}
       sections={sections}
       categories={categories}
-      servesFood={false}
-      servesGrocery
+      side="GROCERY"
       actions={actions}
     />
   );

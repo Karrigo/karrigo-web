@@ -230,16 +230,16 @@
         ]
       }
     },
-    "/v1/auth/phone/change/request": {
-      "post": {
-        "operationId": "AuthController_requestPhoneChange",
+    "/v1/auth/me/phone": {
+      "patch": {
+        "operationId": "AuthController_changePhone",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestPhoneChangeDto"
+                "$ref": "#/components/schemas/ChangePhoneDto"
               }
             }
           }
@@ -250,7 +250,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestOtpResponseDto"
+                  "$ref": "#/components/schemas/UserResponseDto"
                 }
               }
             }
@@ -267,22 +267,129 @@
             "bearer": []
           }
         ],
-        "summary": "Change the signed-in user's phone number, step 1 — confirms the current password and sends one code to the NEW number only.",
+        "summary": "Change the signed-in user's phone number. No code is sent to it: the current password proves the account holder; the number is saved unverified.",
         "tags": [
           "Auth — Consumer & Rider"
         ]
       }
     },
-    "/v1/auth/phone/change/confirm": {
+    "/v1/auth/me/phone/code": {
       "post": {
-        "operationId": "AuthController_confirmPhoneChange",
+        "operationId": "AuthController_requestPhoneCode",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOtpResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify the phone number on file, step 1 — sends a WhatsApp code to it.",
+        "tags": [
+          "Auth — Consumer & Rider"
+        ]
+      }
+    },
+    "/v1/auth/me/phone/confirm": {
+      "post": {
+        "operationId": "AuthController_confirmPhone",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmPhoneChangeDto"
+                "$ref": "#/components/schemas/ConfirmPhoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify the phone number on file, step 2 — checks the WhatsApp code and marks the number verified.",
+        "tags": [
+          "Auth — Consumer & Rider"
+        ]
+      }
+    },
+    "/v1/auth/email/change/request": {
+      "post": {
+        "operationId": "AuthController_requestEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOtpResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Current password missing or incorrect."
+          },
+          "409": {
+            "description": "That email is already linked to another account."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or change the signed-in user's email, step 1 — emails a code to the new address. The current password is required once the account already has a verified email.",
+        "tags": [
+          "Auth — Consumer & Rider"
+        ]
+      }
+    },
+    "/v1/auth/email/change/confirm": {
+      "post": {
+        "operationId": "AuthController_confirmEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailChangeDto"
               }
             }
           }
@@ -299,7 +406,7 @@
             }
           },
           "409": {
-            "description": "The number was claimed by another account in between."
+            "description": "The email was claimed by another account in between."
           }
         },
         "security": [
@@ -307,7 +414,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change phone number, step 2 — verifies the code sent to the new number and switches the account over to it.",
+        "summary": "Set or change email, step 2 — verifies the code sent to the new address and marks it verified.",
         "tags": [
           "Auth — Consumer & Rider"
         ]
@@ -448,7 +555,7 @@
             "description": "Locked out after repeated failed attempts."
           }
         },
-        "summary": "Sign in with phone + password.",
+        "summary": "Sign in with phone or email + password.",
         "tags": [
           "Auth — Consumer & Rider"
         ]
@@ -689,46 +796,6 @@
         "summary": "Remove the signed-in user's profile photo.",
         "tags": [
           "Auth — Consumer & Rider"
-        ]
-      }
-    },
-    "/v1/kitchen-auth/otp/request": {
-      "post": {
-        "operationId": "KitchenAuthController_requestOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestKitchenOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "resendCooldownSeconds": {
-                      "type": "number"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "That phone number is already verified on a kitchen account."
-          }
-        },
-        "summary": "Text a verification code to the phone number a kitchen owner will register with.",
-        "tags": [
-          "Auth — Kitchen Staff"
         ]
       }
     },
@@ -1286,46 +1353,6 @@
         "summary": "Delete the partner account — anonymizes the owner, kitchen and store, removes their photos and documents, and signs out every device. Needs the password and the emailed code.",
         "tags": [
           "partner-account"
-        ]
-      }
-    },
-    "/v1/store-auth/otp/request": {
-      "post": {
-        "operationId": "StoreAuthController_requestOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestKitchenOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "resendCooldownSeconds": {
-                      "type": "number"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "That phone number is already verified on a partner account."
-          }
-        },
-        "summary": "Text a verification code to the phone number a store owner will register with.",
-        "tags": [
-          "Auth — Store onboarding (shared partner login)"
         ]
       }
     },
@@ -3237,7 +3264,26 @@
     "/v1/stores": {
       "get": {
         "operationId": "StoresController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only stores with at least one product in this category. An unknown id returns an empty list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verified",
+            "required": false,
+            "in": "query",
+            "description": "true: only verified stores; false: only unverified ones. Omit for both.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3254,6 +3300,146 @@
           }
         },
         "summary": "List active, discoverable stores.",
+        "tags": [
+          "Stores (public catalog)"
+        ]
+      }
+    },
+    "/v1/stores/follows/me": {
+      "get": {
+        "operationId": "StoresController_listFollows",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The caller's saved stores.",
+        "tags": [
+          "Stores (public catalog)"
+        ]
+      }
+    },
+    "/v1/stores/{slug}/follow": {
+      "post": {
+        "operationId": "StoresController_follow",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Store not found or not ACTIVE."
+          }
+        },
+        "summary": "Save a store. Saving one already saved is fine.",
+        "tags": [
+          "Stores (public catalog)"
+        ]
+      },
+      "delete": {
+        "operationId": "StoresController_unfollow",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove a saved store. Not an error if it was not saved.",
+        "tags": [
+          "Stores (public catalog)"
+        ]
+      }
+    },
+    "/v1/stores/{slug}/delivery-quote": {
+      "get": {
+        "operationId": "StoresController_quoteDelivery",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "addressId",
+            "required": false,
+            "in": "query",
+            "description": "One of the caller's saved addresses. Required unless recipientTag is set, and ignored when it is.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recipientTag",
+            "required": false,
+            "in": "query",
+            "description": "Quote a gift order to this customer's default address. The response carries the fee only (distanceKm is null).",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "feeNaira": {
+                      "type": "integer"
+                    },
+                    "distanceKm": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Store not found or not ACTIVE, or the address isn't the caller's."
+          }
+        },
+        "summary": "The delivery fee for one of the caller's addresses from this store.",
         "tags": [
           "Stores (public catalog)"
         ]
@@ -3543,6 +3729,63 @@
         ]
       }
     },
+    "/v1/categories": {
+      "get": {
+        "operationId": "CategoriesController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to FOOD.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FOOD",
+                "GROCERY"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verified",
+            "required": false,
+            "in": "query",
+            "description": "true: only verified vendors; false: only unverified ones. Omit for both.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Active categories ordered by sortOrder then name. `type` (FOOD or GROCERY) filters; omit for both. No auth.",
+        "tags": [
+          "Categories (public)"
+        ]
+      }
+    },
     "/v1/catalog": {
       "get": {
         "operationId": "CatalogController_get",
@@ -3558,6 +3801,24 @@
                 "FOOD",
                 "GROCERY"
               ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verified",
+            "required": false,
+            "in": "query",
+            "description": "true: only verified vendors; false: only unverified ones. Omit for both.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -4050,6 +4311,61 @@
           }
         ],
         "summary": "Approve (→ ACTIVE) or suspend/reject (→ SUSPENDED) a kitchen. Writes an AuditLog row.",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/kitchens/{id}/verified": {
+      "patch": {
+        "operationId": "AdminController_setKitchenVerified",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVerifiedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid admin access token."
+          },
+          "403": {
+            "description": "Requires SUPER_ADMIN."
+          },
+          "404": {
+            "description": "Kitchen not found."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or clear the \"verified\" label on a kitchen, whatever its status (a SUSPENDED kitchen can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after.",
         "tags": [
           "Admin"
         ]
@@ -6900,6 +7216,61 @@
         ]
       }
     },
+    "/v1/admin/stores/{id}/verified": {
+      "patch": {
+        "operationId": "AdminStoresController_setStoreVerified",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVerifiedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid admin access token."
+          },
+          "403": {
+            "description": "Requires SUPER_ADMIN."
+          },
+          "404": {
+            "description": "Store not found."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or clear the \"verified\" label on a store, whatever its status (a SUSPENDED store can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after.",
+        "tags": [
+          "Admin — Stores"
+        ]
+      }
+    },
     "/v1/admin/stores/{id}/appeal/decline": {
       "post": {
         "operationId": "AdminStoresController_declineStoreAppeal",
@@ -7004,6 +7375,179 @@
         ]
       }
     },
+    "/v1/admin/categories": {
+      "get": {
+        "operationId": "AdminCategoriesController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to FOOD.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FOOD",
+                "GROCERY"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verified",
+            "required": false,
+            "in": "query",
+            "description": "true: only verified vendors; false: only unverified ones. Omit for both.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCategoryResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid admin access token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every category including deactivated ones. `?type=` filters. Any admin role.",
+        "tags": [
+          "Admin — Categories"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed."
+          },
+          "401": {
+            "description": "Missing or invalid admin access token."
+          },
+          "403": {
+            "description": "Requires SUPER_ADMIN."
+          },
+          "409": {
+            "description": "A category with this name already exists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a category. Names are unique per type, ignoring case. SUPER_ADMIN only. Writes an AuditLog row.",
+        "tags": [
+          "Admin — Categories"
+        ]
+      }
+    },
+    "/v1/admin/categories/{id}": {
+      "patch": {
+        "operationId": "AdminCategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed."
+          },
+          "401": {
+            "description": "Missing or invalid admin access token."
+          },
+          "403": {
+            "description": "Requires SUPER_ADMIN."
+          },
+          "404": {
+            "description": "Category not found."
+          },
+          "409": {
+            "description": "A category with this name already exists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename, reorder, or (de)activate a category. Categories are never deleted. SUPER_ADMIN only. Writes an AuditLog row.",
+        "tags": [
+          "Admin — Categories"
+        ]
+      }
+    },
     "/v1/reviews": {
       "post": {
         "operationId": "ReviewsController_submit",
@@ -7068,6 +7612,24 @@
                 "FOOD",
                 "GROCERY"
               ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verified",
+            "required": false,
+            "in": "query",
+            "description": "true: only verified vendors; false: only unverified ones. Omit for both.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -7185,19 +7747,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "description": "Defaults to FOOD.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "FOOD",
-                "GROCERY"
-              ]
-            }
           }
         ],
         "responses": {
@@ -7212,10 +7761,10 @@
             }
           },
           "404": {
-            "description": "Kitchen not found, not ACTIVE, or does not serve the requested side."
+            "description": "Kitchen not found or not ACTIVE."
           }
         },
-        "summary": "A kitchen's public page for one side (?type=, default FOOD) — profile plus that side's menu; flagged items omitted.",
+        "summary": "A kitchen's public page — profile plus its food menu; flagged items omitted.",
         "tags": [
           "Kitchens (public catalog)"
         ]
@@ -7235,10 +7784,20 @@
           },
           {
             "name": "addressId",
-            "required": true,
+            "required": false,
             "in": "query",
-            "description": "One of the caller's saved addresses.",
+            "description": "One of the caller's saved addresses. Required unless recipientTag is set, and ignored when it is.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recipientTag",
+            "required": false,
+            "in": "query",
+            "description": "Quote a gift order to this customer's default address. The response carries the fee only (distanceKm is null).",
+            "schema": {
+              "maxLength": 64,
               "type": "string"
             }
           }
@@ -8827,23 +9386,23 @@
         ]
       }
     },
-    "/v1/kitchen-console/kitchen/order-alert-phone/otp/request": {
-      "post": {
-        "operationId": "KitchenConsoleController_requestOrderAlertPhoneOtp",
+    "/v1/kitchen-console/kitchen/order-alert-phone": {
+      "patch": {
+        "operationId": "KitchenConsoleController_setOrderAlertPhone",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestOrderAlertPhoneOtpDto"
+                "$ref": "#/components/schemas/OrderAlertPhoneDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "`{ resendCooldownSeconds }`, plus `testCode` for allowlisted test numbers."
+            "description": "`{ orderAlertPhone, orderAlertPhoneVerifiedAt, orderAlertCallingReady }`."
           },
           "400": {
             "description": "Not a valid Nigerian phone number."
@@ -8860,46 +9419,7 @@
             "bearer": []
           }
         ],
-        "summary": "Send a WhatsApp code to the dedicated order-alert number (step 1 of verification). OWNER only.",
-        "tags": [
-          "Kitchen Console"
-        ]
-      }
-    },
-    "/v1/kitchen-console/kitchen/order-alert-phone/otp/verify": {
-      "post": {
-        "operationId": "KitchenConsoleController_verifyOrderAlertPhoneOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyOrderAlertPhoneOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "`{ orderAlertPhone, orderAlertPhoneVerifiedAt, orderAlertCallingReady }`."
-          },
-          "400": {
-            "description": "Expired code or invalid input."
-          },
-          "401": {
-            "description": "Missing or invalid kitchen access token."
-          },
-          "403": {
-            "description": "Caller is STAFF, not OWNER."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Verify the dedicated order-alert number with the code just sent to it (step 2). Saves the number with a fresh verification timestamp; a wrong or foreign code saves nothing. OWNER only.",
+        "summary": "Save the dedicated order-alert number. No code is sent to it (the app asks for it twice); saving it makes calling ready. OWNER only.",
         "tags": [
           "Kitchen Console"
         ]
@@ -8928,6 +9448,96 @@
         "summary": "Request WhatsApp call permission: sends the approved permission template to the verified dedicated number and records REQUESTED (step 3). Only the signed reply webhook records GRANTED or DENIED — sending or reading the request never counts as a grant. Code path only while calling is disabled (503 until enabled). OWNER only.",
         "tags": [
           "Kitchen Console"
+        ]
+      }
+    },
+    "/v1/favourites/items": {
+      "get": {
+        "operationId": "FavouritesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FavouriteItemResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "The signed-in customer's saved dishes and products, newest first.",
+        "tags": [
+          "Favourites"
+        ]
+      }
+    },
+    "/v1/favourites/items/{kind}/{id}": {
+      "post": {
+        "operationId": "FavouritesController_add",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No such item, or it is not on sale."
+          }
+        },
+        "summary": "Save a dish (kind=dish) or store product (kind=product).",
+        "tags": [
+          "Favourites"
+        ]
+      },
+      "delete": {
+        "operationId": "FavouritesController_remove",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove a saved dish or product. Not an error if it was not saved.",
+        "tags": [
+          "Favourites"
         ]
       }
     },
@@ -9170,6 +9780,165 @@
         ]
       }
     },
+    "/v1/users/me/tag": {
+      "put": {
+        "operationId": "UserTagController_setTag",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTagDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetTagResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad format, reserved word, or the 30-day cooldown is active."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "409": {
+            "description": "The tag is taken."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or change your tag (case-insensitive, stored lowercase). Changing it is limited to once per 30 days; the first set and re-sending your current tag are free.",
+        "tags": [
+          "Users — tag & settings"
+        ]
+      }
+    },
+    "/v1/users/by-tag/{tag}": {
+      "get": {
+        "operationId": "UserTagController_lookup",
+        "parameters": [
+          {
+            "name": "tag",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagLookupResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "404": {
+            "description": "No such user."
+          },
+          "429": {
+            "description": "Lookup limit reached."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look up a user by tag: display name and avatar only. 404 for unknown, inactive and non-customer accounts.",
+        "tags": [
+          "Users — tag & settings"
+        ]
+      }
+    },
+    "/v1/users/me/settings": {
+      "get": {
+        "operationId": "UserTagController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in customer's settings.",
+        "tags": [
+          "Users — tag & settings"
+        ]
+      },
+      "patch": {
+        "operationId": "UserTagController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update settings, e.g. allowOrdersFromOthers.",
+        "tags": [
+          "Users — tag & settings"
+        ]
+      }
+    },
     "/v1/areas": {
       "get": {
         "operationId": "AreasController_list",
@@ -9278,7 +10047,7 @@
             }
           },
           "400": {
-            "description": "provider must be PAYSTACK (no cash on delivery), channel is required, or an item is unavailable/sold out."
+            "description": "provider must be PAYSTACK (no cash on delivery), channel is required, or an item is unavailable/sold out. With recipientTag: no such customer, yourself, the recipient isn't accepting orders from others, or they can't be delivered to right now."
           },
           "401": {
             "description": "Missing or invalid access token."
@@ -9383,6 +10152,39 @@
         ]
       }
     },
+    "/v1/orders/incoming": {
+      "get": {
+        "operationId": "OrdersController_incoming",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderWithDetailsResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gift orders other people sent to the caller, most recent first. Paid orders only. Recipient view: full delivery address, sender display name and gift message.",
+        "tags": [
+          "Orders (consumer)"
+        ]
+      }
+    },
     "/v1/orders/{id}": {
       "get": {
         "operationId": "OrdersController_detail",
@@ -9411,7 +10213,7 @@
             "description": "Missing or invalid access token."
           },
           "404": {
-            "description": "Order doesn't exist or belongs to another customer."
+            "description": "Order doesn't exist, isn't the caller's, or is a gift to the caller that isn't paid yet."
           }
         },
         "security": [
@@ -9419,7 +10221,7 @@
             "bearer": []
           }
         ],
-        "summary": "One order, in full detail.",
+        "summary": "One order, in full detail. The sender of a gift order sees only the delivery area and the recipient display name; the recipient sees the full order once it is paid.",
         "tags": [
           "Orders (consumer)"
         ]
@@ -9453,7 +10255,7 @@
             "description": "Missing or invalid access token."
           },
           "404": {
-            "description": "Order doesn't exist or isn't the caller's."
+            "description": "Order doesn't exist or isn't the caller's to confirm: for a gift order only the recipient may, once it is paid."
           },
           "409": {
             "description": "Not delivered yet, or the delivery was already confirmed or reported."
@@ -9465,6 +10267,61 @@
           }
         ],
         "summary": "Confirm a delivered order arrived. If the customer never answers, it is confirmed automatically after the confirmation window.",
+        "tags": [
+          "Orders (consumer)"
+        ]
+      }
+    },
+    "/v1/orders/{id}/recipient-note": {
+      "patch": {
+        "operationId": "OrdersController_setRecipientNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipientNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderWithDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "404": {
+            "description": "Not a paid gift order the caller is the recipient of."
+          },
+          "409": {
+            "description": "The order is already delivered or closed."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recipient of a paid gift order: leave delivery instructions for the rider. The address itself can't be changed. Empty clears the note.",
         "tags": [
           "Orders (consumer)"
         ]
@@ -9508,7 +10365,7 @@
             "description": "Missing or invalid access token."
           },
           "404": {
-            "description": "Order doesn't exist or isn't the caller's."
+            "description": "Order doesn't exist or isn't the caller's to confirm: for a gift order only the recipient may, once it is paid."
           },
           "409": {
             "description": "Not delivered yet, or the delivery was already confirmed or reported."
@@ -9923,7 +10780,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or invalid access token."
@@ -9937,7 +10804,7 @@
             "bearer": []
           }
         ],
-        "summary": "Orders waiting for a rider right now (paid, not yet taken), in the same shape as a 'trip:offer'. Lets a rider pick up orders that were offered before they came online or that they missed.",
+        "summary": "Orders waiting for a rider right now (paid, not yet taken), in the same shape as a 'trip:offer'. Lets a rider pick up orders that were offered before they came online or that they missed. Gift orders (isGift) carry the area and coarse coordinates only, plus a server-side dropoffDistanceKm; the full address comes once the rider accepts.",
         "tags": [
           "Riders"
         ]
@@ -10424,328 +11291,6 @@
           "Riders"
         ]
       }
-    },
-    "/v1/categories": {
-      "get": {
-        "operationId": "CategoriesController_list",
-        "parameters": [
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "description": "Defaults to FOOD.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "FOOD",
-                "GROCERY"
-              ]
-            }
-          },
-          {
-            "name": "categoryId",
-            "required": false,
-            "in": "query",
-            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CategoryResponseDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Active categories ordered by sortOrder then name. `type` (FOOD or GROCERY) filters; omit for both. No auth.",
-        "tags": [
-          "Categories (public)"
-        ]
-      }
-    },
-    "/v1/admin/categories": {
-      "get": {
-        "operationId": "AdminCategoriesController_list",
-        "parameters": [
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "description": "Defaults to FOOD.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "FOOD",
-                "GROCERY"
-              ]
-            }
-          },
-          {
-            "name": "categoryId",
-            "required": false,
-            "in": "query",
-            "description": "Only vendors with at least one item in this category. An unknown id returns an empty list.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminCategoryResponseDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid admin access token."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Every category including deactivated ones. `?type=` filters. Any admin role.",
-        "tags": [
-          "Admin — Categories"
-        ]
-      },
-      "post": {
-        "operationId": "AdminCategoriesController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCategoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminCategoryResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed."
-          },
-          "401": {
-            "description": "Missing or invalid admin access token."
-          },
-          "403": {
-            "description": "Requires SUPER_ADMIN."
-          },
-          "409": {
-            "description": "A category with this name already exists."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a category. Names are unique per type, ignoring case. SUPER_ADMIN only. Writes an AuditLog row.",
-        "tags": [
-          "Admin — Categories"
-        ]
-      }
-    },
-    "/v1/admin/categories/{id}": {
-      "patch": {
-        "operationId": "AdminCategoriesController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCategoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminCategoryResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed."
-          },
-          "401": {
-            "description": "Missing or invalid admin access token."
-          },
-          "403": {
-            "description": "Requires SUPER_ADMIN."
-          },
-          "404": {
-            "description": "Category not found."
-          },
-          "409": {
-            "description": "A category with this name already exists."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Rename, reorder, or (de)activate a category. Categories are never deleted. SUPER_ADMIN only. Writes an AuditLog row.",
-        "tags": [
-          "Admin — Categories"
-        ]
-      }
-    },
-    "/v1/admin/kitchens/{id}/verified": {
-      "patch": {
-        "operationId": "AdminController_setKitchenVerified",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateVerifiedDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KitchenResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid admin access token."
-          },
-          "403": {
-            "description": "Requires SUPER_ADMIN."
-          },
-          "404": {
-            "description": "Kitchen not found."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Set or clear the \"verified\" label on a kitchen, whatever its status (a SUSPENDED kitchen can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after.",
-        "tags": [
-          "Admin"
-        ]
-      }
-    },
-    "/v1/admin/stores/{id}/verified": {
-      "patch": {
-        "operationId": "AdminStoresController_setStoreVerified",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateVerifiedDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StoreResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid admin access token."
-          },
-          "403": {
-            "description": "Requires SUPER_ADMIN."
-          },
-          "404": {
-            "description": "Store not found."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Set or clear the \"verified\" label on a store, whatever its status (a SUSPENDED store can be verified; status is never touched). No-op if already in that state. SUPER_ADMIN only. Writes an AuditLog row with before and after.",
-        "tags": [
-          "Admin — Stores"
-        ]
-      }
     }
   },
   "info": {
@@ -10896,8 +11441,9 @@
       "RequestOtpDto": {
         "type": "object",
         "properties": {
-          "phone": {
-            "type": "string"
+          "email": {
+            "type": "string",
+            "format": "email"
           },
           "intent": {
             "type": "string",
@@ -10905,13 +11451,10 @@
               "signup",
               "reset"
             ]
-          },
-          "channel": {
-            "type": "string"
           }
         },
         "required": [
-          "phone",
+          "email",
           "intent"
         ]
       },
@@ -10919,10 +11462,10 @@
         "type": "object",
         "properties": {}
       },
-      "RequestPhoneChangeDto": {
+      "ChangePhoneDto": {
         "type": "object",
         "properties": {
-          "newPhone": {
+          "phone": {
             "type": "string"
           },
           "currentPassword": {
@@ -10930,24 +11473,7 @@
           }
         },
         "required": [
-          "newPhone",
-          "currentPassword"
-        ]
-      },
-      "ConfirmPhoneChangeDto": {
-        "type": "object",
-        "properties": {
-          "newPhone": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string",
-            "pattern": "^\\d{6}$"
-          }
-        },
-        "required": [
-          "newPhone",
-          "code"
+          "phone"
         ]
       },
       "UserResponseDto": {
@@ -10957,7 +11483,8 @@
             "type": "string"
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "email": {
             "type": "string",
@@ -10981,6 +11508,12 @@
           "isPhoneVerified": {
             "type": "boolean"
           },
+          "emailVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the email was proved with a code; null for an address typed without one."
+          },
           "status": {
             "enum": [
               "ACTIVE",
@@ -10992,6 +11525,17 @@
           "creditBalanceNaira": {
             "type": "number",
             "description": "Admin-granted store credit, auto-applied in full at the customer's next checkout."
+          },
+          "tag": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shareable handle (lowercase), null until the user picks one."
+          },
+          "tagChangedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the tag was last set; drives the 30-day change limit."
           },
           "createdAt": {
             "format": "date-time",
@@ -11010,10 +11554,58 @@
           "name",
           "avatarUrl",
           "isPhoneVerified",
+          "emailVerifiedAt",
           "status",
           "creditBalanceNaira",
+          "tag",
+          "tagChangedAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "ConfirmPhoneDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "RequestEmailChangeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "Required once the account already has a verified email; an account adding its first one needs only its session."
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ConfirmEmailChangeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "code"
         ]
       },
       "DeleteAccountDto": {
@@ -11030,8 +11622,9 @@
       "VerifyOtpDto": {
         "type": "object",
         "properties": {
-          "phone": {
-            "type": "string"
+          "email": {
+            "type": "string",
+            "format": "email"
           },
           "code": {
             "type": "string",
@@ -11039,7 +11632,7 @@
           }
         },
         "required": [
-          "phone",
+          "email",
           "code"
         ]
       },
@@ -11097,15 +11690,16 @@
       "LoginDto": {
         "type": "object",
         "properties": {
-          "phone": {
-            "type": "string"
+          "identifier": {
+            "type": "string",
+            "description": "The account's email address."
           },
           "password": {
             "type": "string"
           }
         },
         "required": [
-          "phone",
+          "identifier",
           "password"
         ]
       },
@@ -11151,20 +11745,6 @@
           }
         }
       },
-      "RequestKitchenOtpDto": {
-        "type": "object",
-        "properties": {
-          "phone": {
-            "type": "string"
-          },
-          "channel": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "phone"
-        ]
-      },
       "RequestKitchenEmailOtpDto": {
         "type": "object",
         "properties": {
@@ -11198,7 +11778,8 @@
             "type": "string"
           },
           "otpCode": {
-            "type": "string"
+            "type": "string",
+            "description": "Older builds still send a phone code; it is ignored."
           },
           "kitchenName": {
             "type": "string"
@@ -11216,7 +11797,6 @@
           "emailOtpCode",
           "password",
           "phone",
-          "otpCode",
           "kitchenName",
           "areaId"
         ]
@@ -11293,14 +11873,17 @@
           },
           "onboardingMissing": {
             "type": "array",
-            "description": "What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done.",
+            "description": "What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done.",
             "items": {
               "type": "string",
               "enum": [
                 "LOCATION",
                 "VERIFICATION_PHOTOS",
                 "OWNER_PHOTO",
-                "STOREFRONT_IMAGE"
+                "STOREFRONT_IMAGE",
+                "RIDER_FEE",
+                "PAYOUT_ACCOUNT",
+                "MENU_ITEM"
               ]
             }
           },
@@ -11321,10 +11904,12 @@
             "type": "number"
           },
           "servesFood": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "servesGrocery": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "maxItemsPerOrder": {
             "type": "number",
@@ -11388,6 +11973,10 @@
           "verified": {
             "type": "boolean",
             "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more."
           },
           "payoutBankCode": {
             "type": "string",
@@ -11719,7 +12308,8 @@
             "type": "string"
           },
           "otpCode": {
-            "type": "string"
+            "type": "string",
+            "description": "Older builds still send a phone code; it is ignored."
           },
           "storeName": {
             "type": "string"
@@ -11734,7 +12324,6 @@
           "emailOtpCode",
           "password",
           "phone",
-          "otpCode",
           "storeName",
           "areaId"
         ]
@@ -12023,6 +12612,10 @@
             "type": "string",
             "nullable": true
           },
+          "verified": {
+            "type": "boolean",
+            "description": "Admin-verified label; independent of status."
+          },
           "payoutBankCode": {
             "type": "string",
             "nullable": true
@@ -12060,14 +12653,17 @@
           },
           "onboardingMissing": {
             "type": "array",
-            "description": "What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done.",
+            "description": "What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done.",
             "items": {
               "type": "string",
               "enum": [
                 "LOCATION",
                 "VERIFICATION_PHOTOS",
                 "OWNER_PHOTO",
-                "STOREFRONT_IMAGE"
+                "STOREFRONT_IMAGE",
+                "RIDER_FEE",
+                "PAYOUT_ACCOUNT",
+                "PRODUCT"
               ]
             }
           },
@@ -12106,6 +12702,7 @@
           "ownerName",
           "requiresCac",
           "reviewedAt",
+          "verified",
           "payoutBankCode",
           "payoutAccountNumber",
           "payoutAccountName",
@@ -12355,9 +12952,35 @@
           "reason"
         ]
       },
+      "ItemCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ]
+      },
       "StoreProductResponseDto": {
         "type": "object",
         "properties": {
+          "categories": {
+            "description": "Empty when uncategorised.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemCategoryDto"
+            }
+          },
           "id": {
             "type": "string"
           },
@@ -12442,6 +13065,7 @@
           }
         },
         "required": [
+          "categories",
           "id",
           "storeId",
           "sectionId",
@@ -12600,6 +13224,14 @@
           },
           "sortOrder": {
             "type": "number"
+          },
+          "categoryIds": {
+            "description": "Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -12655,6 +13287,14 @@
           },
           "sortOrder": {
             "type": "number"
+          },
+          "categoryIds": {
+            "description": "Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -13134,6 +13774,14 @@
           "maxItemsPerOrder": {
             "type": "number",
             "nullable": true
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Clients show it only at 10 or more."
           }
         },
         "required": [
@@ -13145,7 +13793,9 @@
           "isOpen",
           "noticeText",
           "minOrderNaira",
-          "maxItemsPerOrder"
+          "maxItemsPerOrder",
+          "verified",
+          "completedOrdersCount"
         ]
       },
       "StorePublicProductDto": {
@@ -13177,6 +13827,13 @@
           },
           "isSoldOut": {
             "type": "boolean"
+          },
+          "categories": {
+            "description": "Empty when uncategorised.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemCategoryDto"
+            }
           }
         },
         "required": [
@@ -13187,7 +13844,8 @@
           "priceNaira",
           "imageUrl",
           "unit",
-          "isSoldOut"
+          "isSoldOut",
+          "categories"
         ]
       },
       "StorePublicSectionDto": {
@@ -13252,6 +13910,14 @@
             "type": "number",
             "nullable": true
           },
+          "verified": {
+            "type": "boolean",
+            "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Clients show it only at 10 or more."
+          },
           "sections": {
             "type": "array",
             "items": {
@@ -13269,6 +13935,8 @@
           "noticeText",
           "minOrderNaira",
           "maxItemsPerOrder",
+          "verified",
+          "completedOrdersCount",
           "sections"
         ]
       },
@@ -13339,6 +14007,39 @@
         },
         "required": [
           "subject"
+        ]
+      },
+      "CategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Soups"
+          },
+          "slug": {
+            "type": "string",
+            "example": "soups"
+          },
+          "type": {
+            "enum": [
+              "FOOD",
+              "GROCERY"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "type",
+          "sortOrder"
         ]
       },
       "AdminLoginDto": {
@@ -13753,14 +14454,17 @@
           },
           "onboardingMissing": {
             "type": "array",
-            "description": "What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done.",
+            "description": "What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done.",
             "items": {
               "type": "string",
               "enum": [
                 "LOCATION",
                 "VERIFICATION_PHOTOS",
                 "OWNER_PHOTO",
-                "STOREFRONT_IMAGE"
+                "STOREFRONT_IMAGE",
+                "RIDER_FEE",
+                "PAYOUT_ACCOUNT",
+                "MENU_ITEM"
               ]
             }
           },
@@ -13781,10 +14485,12 @@
             "type": "number"
           },
           "servesFood": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "servesGrocery": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "maxItemsPerOrder": {
             "type": "number",
@@ -13848,6 +14554,10 @@
           "verified": {
             "type": "boolean",
             "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more."
           },
           "payoutBankCode": {
             "type": "string",
@@ -14002,6 +14712,17 @@
           "status"
         ]
       },
+      "UpdateVerifiedDto": {
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "verified"
+        ]
+      },
       "DeclineAppealDto": {
         "type": "object",
         "properties": {
@@ -14057,6 +14778,13 @@
       "MenuItemResponseDto": {
         "type": "object",
         "properties": {
+          "categories": {
+            "description": "Empty when uncategorised.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemCategoryDto"
+            }
+          },
           "flaggedAt": {
             "type": "string",
             "nullable": true,
@@ -14139,6 +14867,7 @@
           }
         },
         "required": [
+          "categories",
           "flaggedAt",
           "flagNote",
           "flagAppealNote",
@@ -19086,6 +19815,92 @@
           "status"
         ]
       },
+      "AdminCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Soups"
+          },
+          "slug": {
+            "type": "string",
+            "example": "soups"
+          },
+          "type": {
+            "enum": [
+              "FOOD",
+              "GROCERY"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "type",
+          "sortOrder",
+          "isActive",
+          "createdAt"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40,
+            "example": "Soups"
+          },
+          "type": {
+            "enum": [
+              "FOOD",
+              "GROCERY"
+            ],
+            "type": "string",
+            "description": "FOOD for dishes, GROCERY for store products."
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false deactivates; rows are never deleted."
+          }
+        }
+      },
       "SubmitReviewDto": {
         "type": "object",
         "properties": {
@@ -19284,14 +20099,17 @@
           },
           "onboardingMissing": {
             "type": "array",
-            "description": "What an admin still needs before approving: location, photos, owner photo. Empty = onboarding done.",
+            "description": "What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done.",
             "items": {
               "type": "string",
               "enum": [
                 "LOCATION",
                 "VERIFICATION_PHOTOS",
                 "OWNER_PHOTO",
-                "STOREFRONT_IMAGE"
+                "STOREFRONT_IMAGE",
+                "RIDER_FEE",
+                "PAYOUT_ACCOUNT",
+                "MENU_ITEM"
               ]
             }
           },
@@ -19312,10 +20130,12 @@
             "type": "number"
           },
           "servesFood": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "servesGrocery": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "maxItemsPerOrder": {
             "type": "number",
@@ -19379,6 +20199,10 @@
           "verified": {
             "type": "boolean",
             "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Only on the public kitchen endpoints; clients show it at 10 or more."
           },
           "payoutBankCode": {
             "type": "string",
@@ -19535,10 +20359,12 @@
             "type": "boolean"
           },
           "servesFood": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           },
           "servesGrocery": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true
           }
         }
       },
@@ -19810,7 +20636,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Required when the kitchen serves both sides; forced to the single side otherwise. Immutable after creation.",
+            "deprecated": true,
             "enum": [
               "FOOD",
               "GROCERY"
@@ -19915,6 +20741,14 @@
           },
           "sortOrder": {
             "type": "number"
+          },
+          "categoryIds": {
+            "description": "Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -19967,6 +20801,14 @@
           },
           "sortOrder": {
             "type": "number"
+          },
+          "categoryIds": {
+            "description": "Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "isSoldOut": {
             "type": "boolean"
@@ -20277,7 +21119,7 @@
           "updatedAt"
         ]
       },
-      "RequestOrderAlertPhoneOtpDto": {
+      "OrderAlertPhoneDto": {
         "type": "object",
         "properties": {
           "phone": {
@@ -20288,21 +21130,69 @@
           "phone"
         ]
       },
-      "VerifyOrderAlertPhoneOtpDto": {
+      "FavouriteItemVendorDto": {
         "type": "object",
         "properties": {
-          "phone": {
+          "slug": {
+            "type": "string",
+            "description": "Slug of the kitchen or store that sells it."
+          },
+          "name": {
             "type": "string"
           },
-          "code": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 6
+          "type": {
+            "enum": [
+              "kitchen",
+              "store"
+            ],
+            "type": "string"
           }
         },
         "required": [
-          "phone",
-          "code"
+          "slug",
+          "name",
+          "type"
+        ]
+      },
+      "FavouriteItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "dish",
+              "product"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "The MenuItem id (dish) or StoreProduct id (product)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceNaira": {
+            "type": "number"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSoldOut": {
+            "type": "boolean"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/FavouriteItemVendorDto"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "priceNaira",
+          "imageUrl",
+          "isSoldOut",
+          "vendor"
         ]
       },
       "AddressResponseDto": {
@@ -20441,6 +21331,76 @@
           }
         }
       },
+      "SetTagDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "description": "Case-insensitive; stored lowercase. 3-20 letters, digits or underscores.",
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "tag"
+        ]
+      },
+      "SetTagResponseDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "tagChangedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tag",
+          "tagChangedAt"
+        ]
+      },
+      "TagLookupResponseDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tag",
+          "displayName",
+          "avatarUrl"
+        ]
+      },
+      "UserSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "allowOrdersFromOthers": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowOrdersFromOthers"
+        ]
+      },
+      "UpdateUserSettingsDto": {
+        "type": "object",
+        "properties": {
+          "allowOrdersFromOthers": {
+            "type": "boolean",
+            "description": "When false, other customers cannot place an order for this user."
+          }
+        }
+      },
       "AreaResponseDto": {
         "type": "object",
         "properties": {
@@ -20505,7 +21465,7 @@
           "lat": {
             "type": "number",
             "nullable": true,
-            "description": "Only while the order is on the road; null before pickup and after delivery."
+            "description": "Only while the order is on the road; null before pickup, after delivery, and always on gift orders."
           },
           "lng": {
             "type": "number",
@@ -20566,7 +21526,7 @@
           "etaMinutes": {
             "type": "number",
             "nullable": true,
-            "description": "Rough minutes until arrival, from the rider's distance to the drop-off. Null unless the rider is on the road with a known position."
+            "description": "Rough minutes until arrival, from the rider's distance to the drop-off. Null unless the rider is on the road with a known position; always null on gift orders."
           }
         },
         "required": [
@@ -20631,7 +21591,18 @@
         "type": "object",
         "properties": {
           "addressId": {
-            "type": "string"
+            "type": "string",
+            "description": "Required unless recipientTag is set; ignored when it is (gift orders use the recipient's default address)."
+          },
+          "recipientTag": {
+            "type": "string",
+            "description": "Send this order to another customer by tag. Format is checked server-side.",
+            "maxLength": 64
+          },
+          "giftMessage": {
+            "type": "string",
+            "description": "Shown to the recipient. Control and bidi-override characters are stripped\nand it is trimmed BEFORE the length check (200 UTF-16 code units, so an\nemoji counts as 2). Ignored without recipientTag; blank is stored as null.",
+            "maxLength": 200
           },
           "items": {
             "minItems": 1,
@@ -20660,9 +21631,19 @@
           }
         },
         "required": [
-          "addressId",
           "items",
           "provider"
+        ]
+      },
+      "OrderAreaOnlyAddressDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area"
         ]
       },
       "PaymentResponseDto": {
@@ -20813,6 +21794,74 @@
           "items"
         ]
       },
+      "OrderDetailStoreDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "heroImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isOpen": {
+            "type": "boolean"
+          },
+          "noticeText": {
+            "type": "string",
+            "nullable": true
+          },
+          "minOrderNaira": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxItemsPerOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Admin-verified label; independent of status."
+          },
+          "completedOrdersCount": {
+            "type": "number",
+            "description": "Delivered orders, computed on read. Clients show it only at 10 or more."
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "area",
+          "heroImageUrl",
+          "isOpen",
+          "noticeText",
+          "minOrderNaira",
+          "maxItemsPerOrder",
+          "verified",
+          "completedOrdersCount",
+          "lat",
+          "lng"
+        ]
+      },
       "OrderDetailStoreOrderDto": {
         "type": "object",
         "properties": {
@@ -20861,7 +21910,7 @@
             "type": "string"
           },
           "store": {
-            "$ref": "#/components/schemas/StorePublicResponseDto"
+            "$ref": "#/components/schemas/OrderDetailStoreDto"
           },
           "items": {
             "type": "array",
@@ -20939,9 +21988,6 @@
           "riderId": {
             "type": "string",
             "nullable": true
-          },
-          "addressId": {
-            "type": "string"
           },
           "status": {
             "enum": [
@@ -21068,8 +22114,49 @@
             "format": "date-time",
             "type": "string"
           },
+          "addressId": {
+            "type": "string",
+            "description": "The delivery address id. Left out for the sender of a gift order."
+          },
           "address": {
-            "$ref": "#/components/schemas/AddressResponseDto"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/OrderAreaOnlyAddressDto"
+              }
+            ],
+            "description": "The full address, except for the sender of a gift order, who gets `{ area }` only."
+          },
+          "recipientId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Gift orders only: the recipient user id. Null otherwise."
+          },
+          "giftMessage": {
+            "type": "string",
+            "nullable": true,
+            "description": "The gift message, if the sender wrote one. Null otherwise."
+          },
+          "recipientNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "The recipient's own delivery instructions. Never sent to the gift sender."
+          },
+          "isGift": {
+            "type": "boolean",
+            "description": "True on gift orders. Absent on ordinary orders."
+          },
+          "recipientDisplayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sender view of a gift order: the recipient's display name (no phone, no address)."
+          },
+          "senderDisplayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Recipient view of a gift order: the sender's display name."
           },
           "payments": {
             "type": "array",
@@ -21106,7 +22193,6 @@
           "trackingToken",
           "customerId",
           "riderId",
-          "addressId",
           "status",
           "subtotalNaira",
           "deliveryFeeNaira",
@@ -21151,6 +22237,19 @@
         "required": [
           "code",
           "subtotalNaira"
+        ]
+      },
+      "RecipientNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "Delivery instructions for the rider, from the person receiving a gift order. Empty clears it.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "note"
         ]
       },
       "ReportNotReceivedDto": {
@@ -21289,7 +22388,12 @@
           },
           "phone": {
             "type": "string",
-            "description": "The login phone number, from the linked User."
+            "nullable": true,
+            "description": "The contact phone number, from the linked User. Null until added."
+          },
+          "phoneVerified": {
+            "type": "boolean",
+            "description": "Whether the number was proved with a WhatsApp code."
           },
           "deliveredOrdersCount": {
             "type": "number"
@@ -21323,6 +22427,7 @@
           "name",
           "avatarUrl",
           "phone",
+          "phoneVerified",
           "deliveredOrdersCount"
         ]
       },
@@ -21601,7 +22706,8 @@
         "type": "object",
         "properties": {
           "phone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "name": {
             "type": "string",
@@ -21950,155 +23056,6 @@
         },
         "required": [
           "reason"
-        ]
-      },
-      "ItemCategoryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug"
-        ]
-      },
-      "CategoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "example": "Soups"
-          },
-          "slug": {
-            "type": "string",
-            "example": "soups"
-          },
-          "type": {
-            "enum": [
-              "FOOD",
-              "GROCERY"
-            ],
-            "type": "string"
-          },
-          "sortOrder": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug",
-          "type",
-          "sortOrder"
-        ]
-      },
-      "AdminCategoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "example": "Soups"
-          },
-          "slug": {
-            "type": "string",
-            "example": "soups"
-          },
-          "type": {
-            "enum": [
-              "FOOD",
-              "GROCERY"
-            ],
-            "type": "string"
-          },
-          "sortOrder": {
-            "type": "number"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug",
-          "type",
-          "sortOrder",
-          "isActive",
-          "createdAt"
-        ]
-      },
-      "CreateCategoryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 40,
-            "example": "Soups"
-          },
-          "type": {
-            "enum": [
-              "FOOD",
-              "GROCERY"
-            ],
-            "type": "string",
-            "description": "FOOD for dishes, GROCERY for store products."
-          },
-          "sortOrder": {
-            "type": "number",
-            "default": 0
-          }
-        },
-        "required": [
-          "name",
-          "type"
-        ]
-      },
-      "UpdateCategoryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 40
-          },
-          "sortOrder": {
-            "type": "number"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "false deactivates; rows are never deleted."
-          }
-        }
-      },
-      "UpdateVerifiedDto": {
-        "type": "object",
-        "properties": {
-          "verified": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "verified"
         ]
       }
     }

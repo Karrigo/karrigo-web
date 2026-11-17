@@ -50,8 +50,6 @@ export const getKitchen = cache(async (): Promise<Kitchen | null> => {
       riderBaseFeeKobo: k.riderBaseFeeNaira == null ? null : nairaToKobo(k.riderBaseFeeNaira),
       missing: k.missing ?? [],
       verificationPhotoCount: k.verificationPhotoCount ?? 0,
-      servesFood: k.servesFood,
-      servesGrocery: k.servesGrocery,
       sections: [...k.sections]
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map((s) => ({

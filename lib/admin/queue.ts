@@ -132,15 +132,6 @@ export function kitchenItem(
         key: "Rider base fee",
         value: kitchen.riderBaseFeeNaira != null ? formatKobo(nairaToKobo(kitchen.riderBaseFeeNaira)) : "Not set",
       },
-      {
-        key: "Sells",
-        value:
-          kitchen.servesFood && kitchen.servesGrocery
-            ? "Food and groceries"
-            : kitchen.servesGrocery
-              ? "Groceries"
-              : "Food",
-      },
     ],
     checks: [
       { label: "Location pinned on the map", ok: kitchen.lat != null && kitchen.lng != null },
