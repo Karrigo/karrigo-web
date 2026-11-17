@@ -4,35 +4,31 @@ import { KitchenMenu } from "@/components/order/KitchenMenu";
 import { hasPartnerSession } from "@/lib/partners/data";
 import { getKitchenMenu } from "@/lib/shop/catalog";
 import { SITE_URL } from "@/lib/app-links";
-import type { Side } from "@/lib/shop/types";
-
-const sideOf = (type: string | string[] | undefined): Side => (type === "GROCERY" ? "GROCERY" : "FOOD");
 
 /** Rendered fresh on every request: a kitchen changes a price or sells out
- *  and the next person to open the page sees it. `?type=GROCERY` opens the
- *  grocery side of a place that serves both. */
-export async function generateMetadata({ params, searchParams }: PageProps<"/k/[slug]">): Promise<Metadata> {
-  const menu = await getKitchenMenu((await params).slug, sideOf((await searchParams).type));
+ *  and the next person to open the page sees it. Kitchens are food-only. */
+export async function generateMetadata({ params }: PageProps<"/k/[slug]">): Promise<Metadata> {
+  const menu = await getKitchenMenu((await params).slug);
   if (!menu) return { title: "Not found · Karrigo", robots: { index: false } };
-  const kind = menu.side === "GROCERY" ? "groceries" : `${menu.cuisine} food`;
+  const kind = `${menu.cuisine} food`;
   return {
     title: `${menu.name} · Karrigo`,
     description: `Order ${kind} from ${menu.name} in ${menu.area}, Makurdi. Live menu and prices, delivered by a Karrigo rider.`,
   };
 }
 
-export default async function KitchenPage({ params, searchParams }: PageProps<"/k/[slug]">) {
+export default async function KitchenPage({ params }: PageProps<"/k/[slug]">) {
   const [menu, partner] = await Promise.all([
-    getKitchenMenu((await params).slug, sideOf((await searchParams).type)),
+    getKitchenMenu((await params).slug),
     hasPartnerSession(),
   ]);
   if (!menu) notFound();
   const ld = {
     "@context": "https://schema.org",
-    "@type": menu.side === "GROCERY" ? "GroceryStore" : "Restaurant",
+    "@type": "Restaurant",
     name: menu.name,
     url: `${SITE_URL}/k/${menu.slug}`,
-    ...(menu.side === "FOOD" && menu.cuisine ? { servesCuisine: menu.cuisine } : {}),
+    ...(menu.cuisine ? { servesCuisine: menu.cuisine } : {}),
     ...(menu.imageUrl ? { image: menu.imageUrl } : {}),
     address: { "@type": "PostalAddress", addressLocality: "Makurdi", addressRegion: "Benue", addressCountry: "NG", streetAddress: menu.area },
     ...(menu.ratingsCount > 0
