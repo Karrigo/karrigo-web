@@ -746,7 +746,8 @@ export async function fetchOrder(id: string): Promise<Done<{ order: TrackedOrder
         kitchenSlug: place?.slug ?? "",
         // A store sells groceries only; a kitchen's order says which side it was.
         side: o.kitchenOrders[0] ? (o.kitchenOrders[0].type === "GROCERY" ? "GROCERY" : "FOOD") : "GROCERY",
-        to: [o.address.line1, o.address.area].filter(Boolean).join(", "),
+        // A gift sender's view of the order carries only the area, never the street.
+        to: ["line1" in o.address ? o.address.line1 : undefined, o.address.area].filter(Boolean).join(", "),
         items: [...o.kitchenOrders, ...o.storeOrders].flatMap((slice) =>
           slice.items.map((i) => ({
             name: i.nameSnapshot,
