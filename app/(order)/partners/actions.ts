@@ -7,6 +7,8 @@ import { ApiError, api, type Schemas } from "@/lib/api/client";
 import { clearTokens, readRefreshToken, storeTokens } from "@/lib/api/session";
 import type { DocumentKind } from "@/lib/partners/types";
 import { e164 } from "@/lib/phone";
+import { partnerOtpRequestPath } from "@/lib/partners/otp-path";
+import type { PartnerSide } from "@/lib/partners/separate-account";
 import { resetFailureMessage, resetInputIssue, resetPath, type PartnerResetSide } from "@/lib/partners/password-reset";
 
 /**
@@ -69,9 +71,12 @@ function otpFailure(error: unknown, taken: string): Failure {
 }
 
 /** Email a code, to prove the address is theirs. Phones are saved as typed (WhatsApp codes can't be sent yet). */
-export async function requestPartnerEmailOtp(email: string): Promise<Done<{ resendCooldownSeconds: number }>> {
+export async function requestPartnerEmailOtp(
+  email: string,
+  side: PartnerSide,
+): Promise<Done<{ resendCooldownSeconds: number }>> {
   try {
-    const result = await api<Schemas["RequestOtpResponseDto"]>("/kitchen-auth/email-otp/request", {
+    const result = await api<Schemas["RequestOtpResponseDto"]>(partnerOtpRequestPath(side), {
       method: "POST",
       body: { email: email.trim().toLowerCase() },
     });

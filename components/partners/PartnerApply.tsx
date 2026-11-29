@@ -148,7 +148,7 @@ export function PartnerApply({ side, areas }: { side: PartnerSide; areas: { id: 
     if (!emailValid) return setError("Add a valid email first.");
     const target = email;
     startSendingEmail(async () => {
-      const result = await requestPartnerEmailOtp(target);
+      const result = await requestPartnerEmailOtp(target, side);
       if (!result.ok) {
         if (result.retryAfter) emailStep.setWait(result.retryAfter);
         return setError(result.error);

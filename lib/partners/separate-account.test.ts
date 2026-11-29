@@ -25,4 +25,10 @@ describe("separateAccountCopy", () => {
       expect(text).not.toContain("already set up");
     }
   });
+
+  test("points someone who already has the account to sign in with it", () => {
+    for (const side of ["kitchen", "store"] as const) {
+      expect(separateAccountCopy(side).body).toMatch(/already have a separate/i);
+    }
+  });
 });
