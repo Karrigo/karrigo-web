@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTagSettings } from "@/app/(order)/actions";
 import { EmailSettings } from "@/components/order/EmailSettings";
@@ -14,6 +15,9 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-[560px]">
+      <Link href="/kitchens" className="text-accent-text text-site-label font-bold">
+        ← Back to kitchens
+      </Link>
       <h1 className="text-section-small md:text-section mt-sm mb-xl">Your account</h1>
       {"error" in settings ? (
         <div role="alert" className="text-danger-text text-site-body">
