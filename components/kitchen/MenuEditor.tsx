@@ -14,12 +14,14 @@ import {
   saveSection,
   setSoldOut,
   uploadDishPhoto,
+  uploadNewDishPhoto,
 } from "@/app/(order)/my-kitchen/actions";
 import { FormError, PhotoUpload, SubmitButton, field, fieldLabel } from "@/components/partners/parts";
 import { CategoryPicker } from "@/components/kitchen/CategoryPicker";
 import { cn } from "@/lib/cn";
 import { hasValidCategories, MAX_CATEGORIES, partitionKnownIds, type Category } from "@/lib/categories";
 import { formatKobo } from "@/lib/money";
+import { itemPhotoProblem } from "@/lib/partners/item-photo";
 import type { Dish, MenuSection } from "@/lib/kitchen/types";
 import { Switch, panel, type Result } from "./parts";
 
@@ -35,6 +37,8 @@ export type MenuActions = {
   saveSection: typeof saveSection;
   setSoldOut: typeof setSoldOut;
   uploadDishPhoto: typeof uploadDishPhoto;
+  /** Uploads a NEW item's photo before the item exists; returns the URL to create it with. */
+  uploadNewPhoto: typeof uploadNewDishPhoto;
 };
 
 const KITCHEN_ACTIONS: MenuActions = {
@@ -47,15 +51,12 @@ const KITCHEN_ACTIONS: MenuActions = {
   saveSection,
   setSoldOut,
   uploadDishPhoto,
+  uploadNewPhoto: uploadNewDishPhoto,
 };
 
 const ActionsContext = createContext<MenuActions>(KITCHEN_ACTIONS);
 /** Active categories for both sides; null when they could not be loaded. */
 const CategoriesContext = createContext<Category[] | null>(null);
-
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-/** Matches the upload action; checked here so a too-big photo is caught before the dish is created. */
-const PHOTO_MAX_BYTES = 2.5 * 1024 * 1024;
 
 const quiet = "text-accent-text text-site-label font-bold disabled:opacity-50";
 
@@ -174,7 +175,8 @@ function Section({ section, options }: { section: MenuSection; options: { id: st
             working="Adding…"
             grocery={grocery}
             side={section.type}
-            save={actions.addDish}
+            // The form uploads the photo first; an empty URL is refused by the action.
+            save={(input) => actions.addDish({ ...input, imageUrl: input.imageUrl ?? "" })}
             // Stay open: a kitchen setting up its menu adds dishes in a run.
             done={() => {}}
             clearOnSave
@@ -325,7 +327,7 @@ function DishForm({
   options: { id: string; label: string }[];
   idle: string;
   working: string;
-  save: (input: { sectionId: string; name: string; description: string; priceNaira: number; unit: string; categoryIds?: string[] }) => Promise<Result & { id?: string }>;
+  save: (input: { sectionId: string; name: string; description: string; priceNaira: number; unit: string; categoryIds?: string[]; imageUrl?: string }) => Promise<Result & { id?: string }>;
   done: () => void;
   clearOnSave?: boolean;
 }) {
@@ -365,28 +367,26 @@ function DishForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (needsPhoto) {
-          if (!photo) return setError(`Add a photo of the ${grocery ? "product" : "dish"}.`);
-          if (!PHOTO_TYPES.includes(photo.type)) return setError("Use a JPG, PNG or WebP photo.");
-          if (photo.size > PHOTO_MAX_BYTES) return setError("That photo is too large. Try a smaller one.");
+          const problem = itemPhotoProblem(photo);
+          if (problem) return setError(photo ? problem : `Add a photo of the ${grocery ? "product" : "dish"}.`);
         }
         // Categories are optional. Only ids checked against the loaded list are
         // sent; when the list never loaded, the dish's categories stay as they are.
         const sendIds = categories ? partitionKnownIds(categoryIds, categories).ids : undefined;
         if (sendIds && !hasValidCategories(sendIds)) return setError(`Pick up to ${MAX_CATEGORIES} categories.`);
         startTransition(async () => {
-          const result = await save({ sectionId: section, name, description, priceNaira: Number(price), unit: grocery ? unit : "", categoryIds: sendIds });
-          if (!result.ok) return setError(result.error);
-          if (needsPhoto && photo && result.id) {
+          // A new item's photo goes up first and the item is created with its URL,
+          // so a listing never exists without its picture (and a failed upload creates nothing).
+          let imageUrl: string | undefined;
+          if (needsPhoto && photo) {
             const form = new FormData();
-            form.set("id", result.id);
             form.set("file", photo);
-            const uploaded = await actions.uploadDishPhoto(form);
-            if (!uploaded.ok) {
-              // Never leave a listing without its picture: take it back out.
-              await actions.removeDish(result.id);
-              return setError(`The photo didn't upload, so the ${grocery ? "product" : "dish"} wasn't added. ${uploaded.error}`);
-            }
+            const uploaded = await actions.uploadNewPhoto(form);
+            if (!uploaded.ok) return setError(`The photo didn't upload, so the ${grocery ? "product" : "dish"} wasn't added. ${uploaded.error}`);
+            imageUrl = uploaded.imageUrl;
           }
+          const result = await save({ sectionId: section, name, description, priceNaira: Number(price), unit: grocery ? unit : "", categoryIds: sendIds, ...(imageUrl ? { imageUrl } : {}) });
+          if (!result.ok) return setError(result.error);
           setError("");
           if (clearOnSave) {
             setName("");

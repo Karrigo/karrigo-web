@@ -6,6 +6,7 @@ import { ApiError, api } from "@/lib/api/client";
 import { dishSchema, appealSchema, noticeSchema, orderStatusSchema, sectionSchema } from "@/lib/kitchen/schema";
 import type { OrderStatus } from "@/lib/kitchen/types";
 import { firstIssue } from "@/lib/order/schema";
+import { itemPhotoProblem } from "@/lib/partners/item-photo";
 import { STORE_APPLICATION, STORE_CONSOLE } from "@/lib/store/data";
 import { storeDetailsSchema } from "@/lib/store/schema";
 
@@ -119,16 +120,33 @@ export async function removeStoreSection(id: string): Promise<Done> {
 
 type ProductInput = { sectionId: string; name: string; description: string; priceNaira: number; unit: string; categoryIds?: string[] };
 
-/** Returns the new product's id, so its photo can be attached straight after. */
-export async function addStoreProduct(input: ProductInput): Promise<Failure | { ok: true; id: string }> {
-  const parsed = dishSchema.safeParse(input);
+/** Uploads a new product's photo BEFORE the product exists; returns the URL to create it with. Creates nothing. */
+export async function uploadNewProductPhoto(form: FormData): Promise<Failure | { ok: true; imageUrl: string }> {
+  const file = form.get("file");
+  const problem = itemPhotoProblem(file instanceof File ? file : null);
+  if (problem) return { ok: false, error: problem };
+  try {
+    const body = new FormData();
+    body.set("file", file as File, (file as File).name || "product.jpg");
+    const uploaded = await api<{ imageUrl: string }>("/store-console/catalog/photo", { method: "POST", scope: "store", body });
+    return { ok: true, imageUrl: uploaded.imageUrl };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** A new product is created with the photo URL from uploadNewProductPhoto. */
+export async function addStoreProduct(input: ProductInput & { imageUrl: string }): Promise<Failure | { ok: true; id: string }> {
+  const { imageUrl, ...fields } = input;
+  const parsed = dishSchema.safeParse(fields);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+  if (!imageUrl) return { ok: false, error: "Choose a photo first." };
   const { description, unit, ...rest } = parsed.data;
   try {
     const created = await api<{ id: string }>("/store-console/catalog/products", {
       method: "POST",
       scope: "store",
-      body: { ...rest, ...(description ? { description } : {}), ...(unit ? { unit } : {}) },
+      body: { ...rest, imageUrl, ...(description ? { description } : {}), ...(unit ? { unit } : {}) },
     });
     changed();
     return { ok: true, id: created.id };

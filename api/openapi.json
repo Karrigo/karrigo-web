@@ -2974,6 +2974,61 @@
         ]
       }
     },
+    "/v1/store-console/catalog/photo": {
+      "post": {
+        "operationId": "StoreConsoleController_uploadNewProductPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPhotoResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file, wrong MIME type, or over the size limit."
+          },
+          "401": {
+            "description": "Missing or invalid partner access token. 409 NO_STORE if the business has no store yet."
+          },
+          "403": {
+            "description": "Caller is STAFF, not OWNER."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a new product's photo before creating the product. Returns the photo's URL to send as imageUrl; creates nothing. OWNER only.",
+        "tags": [
+          "Store Console"
+        ]
+      }
+    },
     "/v1/store-console/catalog/products/{id}/image": {
       "post": {
         "operationId": "StoreConsoleController_uploadProductImage",
@@ -9235,6 +9290,58 @@
         ]
       }
     },
+    "/v1/kitchen-console/menu/photo": {
+      "post": {
+        "operationId": "KitchenConsoleController_uploadNewItemPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPhotoResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file, wrong MIME type, or over the size limit."
+          },
+          "401": {
+            "description": "Missing or invalid kitchen access token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a new dish's photo before creating the dish. Returns the photo's URL to send as imageUrl; creates nothing.",
+        "tags": [
+          "Kitchen Console"
+        ]
+      }
+    },
     "/v1/kitchen-console/menu/items/{id}/image": {
       "post": {
         "operationId": "KitchenConsoleController_uploadItemImage",
@@ -13244,6 +13351,7 @@
           },
           "imageUrl": {
             "type": "string",
+            "description": "Required to create a product (unless the REQUIRE_ITEM_PHOTO=false rollout\nswitch is set): the URL returned by POST /store-console/catalog/photo.",
             "format": "uri"
           },
           "tags": {
@@ -13343,6 +13451,17 @@
             }
           }
         }
+      },
+      "ItemPhotoResponseDto": {
+        "type": "object",
+        "properties": {
+          "imageUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "imageUrl"
+        ]
       },
       "StoreOrderItemResponseDto": {
         "type": "object",
@@ -20952,6 +21071,7 @@
           },
           "imageUrl": {
             "type": "string",
+            "description": "Required to create a dish (unless the REQUIRE_ITEM_PHOTO=false rollout\nswitch is set): the URL returned by POST /kitchen-console/menu/photo.",
             "format": "uri"
           },
           "tags": {

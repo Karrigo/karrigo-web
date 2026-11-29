@@ -580,8 +580,9 @@ export async function uploadKitchenCac(form: FormData): Promise<Done> {
 
 /** One dish. The first one also creates the section it sits in, so a new
  *  kitchen never has to learn what a "section" is before it can list food. */
-export async function addDish(input: { name: string; description: string; priceNaira: number }): Promise<Done> {
+export async function addDish(input: { name: string; description: string; priceNaira: number; imageUrl: string }): Promise<Done> {
   const name = input.name.trim();
+  if (!input.imageUrl) return { ok: false, error: "Choose a photo first." };
   if (name.length < 2) return { ok: false, error: "Give the dish a name." };
   if (!Number.isFinite(input.priceNaira) || input.priceNaira <= 0) return { ok: false, error: "Add a price." };
 
@@ -610,6 +611,7 @@ export async function addDish(input: { name: string; description: string; priceN
         sectionId,
         name,
         priceNaira: input.priceNaira,
+        imageUrl: input.imageUrl,
         ...(input.description.trim() ? { description: input.description.trim() } : {}),
       },
     });
