@@ -6,6 +6,7 @@ import { ApiError, api, type Schemas } from "@/lib/api/client";
 import { clearTokens, readRefreshToken, storeTokens } from "@/lib/api/session";
 import { nairaToKobo } from "@/lib/money";
 import { cleanAddressLabel } from "@/lib/order/address";
+import { customerAuthBody } from "@/lib/order/auth-role";
 import { e164 } from "@/lib/phone";
 import { hasPartnerSession } from "@/lib/partners/data";
 import { priceLines } from "@/lib/shop/catalog";
@@ -61,7 +62,7 @@ export async function logIn(identifier: string, password: string): Promise<Done<
     const clean = identifier.trim();
     const tokens = await api<Schemas["TokenPairResponseDto"]>("/auth/login", {
       method: "POST",
-      body: { identifier: clean.toLowerCase(), password },
+      body: customerAuthBody({ identifier: clean.toLowerCase(), password }),
     });
     await storeTokens("customer", tokens);
     if (await refuseRider()) return { ok: false, error: RIDER_MESSAGE };
@@ -97,7 +98,7 @@ export async function requestCode(email: string, intent: "signup" | "reset"): Pr
   try {
     await api("/auth/otp/request", {
       method: "POST",
-      body: { email: email.trim().toLowerCase(), intent },
+      body: customerAuthBody({ email: email.trim().toLowerCase(), intent }),
     });
     return { ok: true };
   } catch (error) {
@@ -124,10 +125,10 @@ export async function verifyAndSetPassword(input: {
   try {
     const verified = await api<Schemas["PhoneVerifiedResponseDto"]>("/auth/otp/verify", {
       method: "POST",
-      body: {
+      body: customerAuthBody({
         email: input.email.trim().toLowerCase(),
         code: input.code,
-      },
+      }),
     });
     const tokens = await api<Schemas["TokenPairResponseDto"]>("/auth/password/set", {
       method: "POST",

@@ -2737,7 +2737,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register your business as a store: the same owner and login, no new codes. Creates the store (PENDING) for its own onboarding and ops approval. OWNER only. */
+        /** Removed: a kitchen and a store are separate accounts now. Always answers 409 SEPARATE_ACCOUNT_REQUIRED (kept so older app builds get a message instead of a 404). OWNER only. */
         post: operations["KitchenConsoleController_registerStore"];
         delete?: never;
         options?: never;
@@ -3854,6 +3854,13 @@ export interface components {
             email: string;
             /** @enum {string} */
             intent: "signup" | "reset";
+            /**
+             * @description Which account this is about. The customer app and the website send
+             *     CUSTOMER, the rider flow RIDER. Older builds send nothing and get the one
+             *     account that exists (or the customer, if both do).
+             * @enum {string}
+             */
+            role?: "CUSTOMER" | "RIDER";
         };
         RequestOtpResponseDto: Record<string, never>;
         ChangePhoneDto: {
@@ -3911,6 +3918,13 @@ export interface components {
             /** Format: email */
             email: string;
             code: string;
+            /**
+             * @description Which account this is about. The customer app and the website send
+             *     CUSTOMER, the rider flow RIDER. Older builds send nothing and get the one
+             *     account that exists (or the customer, if both do).
+             * @enum {string}
+             */
+            role?: "CUSTOMER" | "RIDER";
         };
         PhoneVerifiedResponseDto: {
             setupToken: string;
@@ -3929,6 +3943,13 @@ export interface components {
             /** @description The account's email address. */
             identifier: string;
             password: string;
+            /**
+             * @description Which account this is about. The customer app and the website send
+             *     CUSTOMER, the rider flow RIDER. Older builds send nothing and get the one
+             *     account that exists (or the customer, if both do).
+             * @enum {string}
+             */
+            role?: "CUSTOMER" | "RIDER";
         };
         ChangePasswordDto: {
             currentPassword: string;
@@ -4263,11 +4284,6 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-        };
-        RegisterBusinessKitchenDto: {
-            kitchenName: string;
-            cuisine?: string;
-            areaId: string;
         };
         SubmitPayoutAccountDto: {
             bankCode: string;
@@ -6290,10 +6306,6 @@ export interface components {
             servesFood?: boolean;
             /** @deprecated */
             servesGrocery?: boolean;
-        };
-        RegisterBusinessStoreDto: {
-            storeName: string;
-            areaId: string;
         };
         KitchenHoursResponseDto: {
             id: string;
@@ -8829,11 +8841,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterBusinessKitchenDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
             201: {
                 headers: {
@@ -8857,7 +8865,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description ALREADY_REGISTERED — the business already has a kitchen. */
+            /** @description SEPARATE_ACCOUNT_REQUIRED — create a separate kitchen account instead. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13492,11 +13500,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterBusinessStoreDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
             201: {
                 headers: {
@@ -13520,7 +13524,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description ALREADY_REGISTERED — the business already has a store. */
+            /** @description SEPARATE_ACCOUNT_REQUIRED — create a separate store account instead. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -15458,7 +15462,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description This account is already a rider. */
+            /** @description This account is already a rider, or (code RIDER_ACCOUNT_REQUIRED) it is a customer account that cannot become a rider without taking over its history: create a separate rider account instead. */
             409: {
                 headers: {
                     [name: string]: unknown;

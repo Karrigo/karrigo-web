@@ -2119,16 +2119,6 @@
       "post": {
         "operationId": "StoreConsoleController_registerKitchen",
         "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterBusinessKitchenDto"
-              }
-            }
-          }
-        },
         "responses": {
           "201": {
             "description": "",
@@ -2147,7 +2137,7 @@
             "description": "Caller is STAFF, not OWNER."
           },
           "409": {
-            "description": "ALREADY_REGISTERED — the business already has a kitchen."
+            "description": "SEPARATE_ACCOUNT_REQUIRED — create a separate kitchen account instead."
           }
         },
         "security": [
@@ -8199,16 +8189,6 @@
       "post": {
         "operationId": "KitchenConsoleController_registerStore",
         "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterBusinessStoreDto"
-              }
-            }
-          }
-        },
         "responses": {
           "201": {
             "description": "",
@@ -8227,7 +8207,7 @@
             "description": "Caller is STAFF, not OWNER."
           },
           "409": {
-            "description": "ALREADY_REGISTERED — the business already has a store."
+            "description": "SEPARATE_ACCOUNT_REQUIRED — create a separate store account instead."
           }
         },
         "security": [
@@ -8235,7 +8215,7 @@
             "bearer": []
           }
         ],
-        "summary": "Register your business as a store: the same owner and login, no new codes. Creates the store (PENDING) for its own onboarding and ops approval. OWNER only.",
+        "summary": "Removed: a kitchen and a store are separate accounts now. Always answers 409 SEPARATE_ACCOUNT_REQUIRED (kept so older app builds get a message instead of a 404). OWNER only.",
         "tags": [
           "Kitchen Console"
         ]
@@ -10432,7 +10412,7 @@
             "description": "Missing or invalid access token."
           },
           "409": {
-            "description": "This account is already a rider."
+            "description": "This account is already a rider, or (code RIDER_ACCOUNT_REQUIRED) it is a customer account that cannot become a rider without taking over its history: create a separate rider account instead."
           }
         },
         "security": [
@@ -11429,6 +11409,14 @@
               "signup",
               "reset"
             ]
+          },
+          "role": {
+            "type": "string",
+            "description": "Which account this is about. The customer app and the website send\nCUSTOMER, the rider flow RIDER. Older builds send nothing and get the one\naccount that exists (or the customer, if both do).",
+            "enum": [
+              "CUSTOMER",
+              "RIDER"
+            ]
           }
         },
         "required": [
@@ -11607,6 +11595,14 @@
           "code": {
             "type": "string",
             "pattern": "^\\d{6}$"
+          },
+          "role": {
+            "type": "string",
+            "description": "Which account this is about. The customer app and the website send\nCUSTOMER, the rider flow RIDER. Older builds send nothing and get the one\naccount that exists (or the customer, if both do).",
+            "enum": [
+              "CUSTOMER",
+              "RIDER"
+            ]
           }
         },
         "required": [
@@ -11674,6 +11670,14 @@
           },
           "password": {
             "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "Which account this is about. The customer app and the website send\nCUSTOMER, the rider flow RIDER. Older builds send nothing and get the one\naccount that exists (or the customer, if both do).",
+            "enum": [
+              "CUSTOMER",
+              "RIDER"
+            ]
           }
         },
         "required": [
@@ -12862,24 +12866,6 @@
           "attachmentPath",
           "createdAt",
           "updatedAt"
-        ]
-      },
-      "RegisterBusinessKitchenDto": {
-        "type": "object",
-        "properties": {
-          "kitchenName": {
-            "type": "string"
-          },
-          "cuisine": {
-            "type": "string"
-          },
-          "areaId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kitchenName",
-          "areaId"
         ]
       },
       "SubmitPayoutAccountDto": {
@@ -20345,21 +20331,6 @@
             "deprecated": true
           }
         }
-      },
-      "RegisterBusinessStoreDto": {
-        "type": "object",
-        "properties": {
-          "storeName": {
-            "type": "string"
-          },
-          "areaId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "storeName",
-          "areaId"
-        ]
       },
       "KitchenHoursResponseDto": {
         "type": "object",
