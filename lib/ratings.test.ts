@@ -19,4 +19,10 @@ describe("ratingLabel", () => {
     expect(ratingLabel(4.5499, 10)).toEqual({ kind: "rated", text: "4.5 (10)" });
     expect(ratingLabel(4.55, 10)).toEqual({ kind: "rated", text: "4.6 (10)" });
   });
+
+  test("shows nothing when the rating fields are missing (an older or cached API answer)", () => {
+    expect(ratingLabel(undefined as unknown as number, undefined as unknown as number)).toEqual({ kind: "none" });
+    expect(ratingLabel(4.5, undefined as unknown as number)).toEqual({ kind: "none" });
+    expect(ratingLabel(Number.NaN, 5)).toEqual({ kind: "none" });
+  });
 });
