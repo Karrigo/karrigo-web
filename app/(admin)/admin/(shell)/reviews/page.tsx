@@ -5,6 +5,7 @@ import { OpsPage, OpsPageHeader } from "@/components/admin/OpsPage";
 import { EmptyState, LinkTab, Pager, StatusChip } from "@/components/admin/ui";
 import { api, type Schemas } from "@/lib/api/client";
 import { whenLabel } from "@/lib/admin/format";
+import { reviewTarget } from "@/lib/admin/reviews";
 import { requireAdmin } from "@/lib/admin/session";
 import { setReviewHidden } from "../../people-actions";
 
@@ -13,9 +14,18 @@ const PAGE_SIZE = 25;
 
 const VIEWS = [
   { key: "", label: "All" },
+  { key: "dish", label: "Dishes" },
+  { key: "product", label: "Products" },
+  { key: "rider", label: "Riders" },
   { key: "low", label: "1–2 stars" },
   { key: "hidden", label: "Hidden" },
 ];
+
+const TARGET_FOR_VIEW: Record<string, "MENU_ITEM" | "STORE_PRODUCT" | "RIDER"> = {
+  dish: "MENU_ITEM",
+  product: "STORE_PRODUCT",
+  rider: "RIDER",
+};
 
 function href(s: Search, patch: Partial<Search>) {
   const p = new URLSearchParams();
@@ -25,8 +35,8 @@ function href(s: Search, patch: Partial<Search>) {
 }
 
 /**
- * Ratings customers left for kitchens and riders. Hiding one takes it out of
- * the public average — the backend recalculates in the same step — so it is
+ * Ratings customers left for dishes, grocery products and riders (old kitchen
+ * ratings stay listed). Hiding one takes it out of the public average — the backend recalculates in the same step — so it is
  * for abuse and wrong-order mix-ups, not for reviews someone dislikes.
  */
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -43,6 +53,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         page,
         pageSize: PAGE_SIZE,
         ...(view === "hidden" ? { isHidden: true } : {}),
+        ...(TARGET_FOR_VIEW[view] ? { target: TARGET_FOR_VIEW[view] } : {}),
         ...(rating ? { rating } : {}),
       },
     });
@@ -73,12 +84,11 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {items.length === 0 ? (
           <EmptyState
             title={view === "hidden" ? "Nothing hidden" : "No reviews yet"}
-            text="Customers rate the kitchen and the rider after each delivery."
+            text="Customers rate dishes, products and the rider after each delivery."
           />
         ) : (
           items.map((r) => {
-            const target = r.kitchen ? r.kitchen.name : r.rider ? `${r.rider.user.name ?? r.rider.user.phone ?? "Customer"} (rider)` : "—";
-            const avg = r.kitchen ?? r.rider;
+            const { label: target, rating: avg } = reviewTarget(r);
             return (
               <div key={r.id} className="border-text/6 flex flex-wrap items-start justify-between gap-3 border-b px-lg py-3.5">
                 <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
