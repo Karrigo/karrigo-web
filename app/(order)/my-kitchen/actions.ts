@@ -18,6 +18,7 @@ import {
 } from "@/lib/kitchen/schema";
 import type { DayHours, OrderStatus } from "@/lib/kitchen/types";
 import { firstIssue } from "@/lib/order/schema";
+import { itemPhotoProblem } from "@/lib/partners/item-photo";
 import { e164 } from "@/lib/phone";
 
 /**
@@ -194,16 +195,33 @@ export async function removeSection(id: string): Promise<Done> {
 
 type DishInput = { sectionId: string; name: string; description: string; priceNaira: number; unit: string; categoryIds?: string[] };
 
-/** Returns the new dish's id, so its photo can be attached straight after. */
-export async function addDish(input: DishInput): Promise<Failure | { ok: true; id: string }> {
-  const dish = dishSchema.safeParse(input);
+/** Uploads a new dish's photo BEFORE the dish exists; returns the URL to create it with. Creates nothing. */
+export async function uploadNewDishPhoto(form: FormData): Promise<Failure | { ok: true; imageUrl: string }> {
+  const file = form.get("file");
+  const problem = itemPhotoProblem(file instanceof File ? file : null);
+  if (problem) return { ok: false, error: problem };
+  try {
+    const body = new FormData();
+    body.set("file", file as File, (file as File).name || "dish.jpg");
+    const uploaded = await api<{ imageUrl: string }>("/kitchen-console/menu/photo", { method: "POST", scope: "kitchen", body });
+    return { ok: true, imageUrl: uploaded.imageUrl };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** A new dish is created with the photo URL from uploadNewDishPhoto: a dish never exists without its picture. */
+export async function addDish(input: DishInput & { imageUrl: string }): Promise<Failure | { ok: true; id: string }> {
+  const { imageUrl, ...fields } = input;
+  const dish = dishSchema.safeParse(fields);
   if (!dish.success) return { ok: false, error: firstIssue(dish.error) };
+  if (!imageUrl) return { ok: false, error: "Choose a photo first." };
   const { description, unit, ...rest } = dish.data;
   try {
     const created = await api<{ id: string }>("/kitchen-console/menu/items", {
       method: "POST",
       scope: "kitchen",
-      body: { ...rest, ...(description ? { description } : {}), ...(unit ? { unit } : {}) },
+      body: { ...rest, imageUrl, ...(description ? { description } : {}), ...(unit ? { unit } : {}) },
     });
     changed();
     return { ok: true, id: created.id };

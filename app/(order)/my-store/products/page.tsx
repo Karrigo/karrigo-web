@@ -9,6 +9,7 @@ import {
   saveStoreProduct,
   saveStoreSection,
   setStoreProductSoldOut,
+  uploadNewProductPhoto,
   uploadStoreProductPhoto,
 } from "@/app/(order)/my-store/actions";
 import { MenuEditor, type MenuActions } from "@/components/kitchen/MenuEditor";
@@ -28,6 +29,7 @@ const actions: MenuActions = {
   saveSection: saveStoreSection,
   setSoldOut: setStoreProductSoldOut,
   uploadDishPhoto: uploadStoreProductPhoto,
+  uploadNewPhoto: uploadNewProductPhoto,
 };
 
 export default async function StoreProductsPage() {

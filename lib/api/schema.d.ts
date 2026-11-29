@@ -1170,6 +1170,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/store-console/catalog/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a new product's photo before creating the product. Returns the photo's URL to send as imageUrl; creates nothing. OWNER only. */
+        post: operations["StoreConsoleController_uploadNewProductPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/store-console/catalog/products/{id}/image": {
         parameters: {
             query?: never;
@@ -3058,6 +3075,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kitchen-console/menu/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a new dish's photo before creating the dish. Returns the photo's URL to send as imageUrl; creates nothing. */
+        post: operations["KitchenConsoleController_uploadNewItemPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kitchen-console/menu/items/{id}/image": {
         parameters: {
             query?: never;
@@ -4385,7 +4419,11 @@ export interface components {
             name: string;
             description?: string;
             priceNaira: number;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description Required to create a product (unless the REQUIRE_ITEM_PHOTO=false rollout
+             *     switch is set): the URL returned by POST /store-console/catalog/photo.
+             */
             imageUrl?: string;
             tags?: {
                 label: string;
@@ -4412,6 +4450,9 @@ export interface components {
             sortOrder?: number;
             /** @description Optional so older app builds keep working. On update, an array replaces the set (`[]` clears); omit to leave it unchanged. */
             categoryIds?: string[];
+        };
+        ItemPhotoResponseDto: {
+            imageUrl: string;
         };
         StoreOrderItemResponseDto: {
             id: string;
@@ -6467,7 +6508,11 @@ export interface components {
             name: string;
             description?: string;
             priceNaira: number;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description Required to create a dish (unless the REQUIRE_ITEM_PHOTO=false rollout
+             *     switch is set): the URL returned by POST /kitchen-console/menu/photo.
+             */
             imageUrl?: string;
             tags?: {
                 label: string;
@@ -9742,6 +9787,53 @@ export interface operations {
             };
             /** @description The product is not flagged, or already appealed. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StoreConsoleController_uploadNewProductPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPhotoResponseDto"];
+                };
+            };
+            /** @description Missing file, wrong MIME type, or over the size limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid partner access token. 409 NO_STORE if the business has no store yet. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is STAFF, not OWNER. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14520,6 +14612,46 @@ export interface operations {
             };
             /** @description The item is not flagged, or already appealed. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KitchenConsoleController_uploadNewItemPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPhotoResponseDto"];
+                };
+            };
+            /** @description Missing file, wrong MIME type, or over the size limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid kitchen access token. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
