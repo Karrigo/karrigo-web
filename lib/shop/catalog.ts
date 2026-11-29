@@ -18,14 +18,14 @@ function deliveryFromKobo(k: Schemas["KitchenResponseDto"]): number {
 /** The generated API types predate item categories; the backend sends `categories: {id, name, slug}[]` on dishes and products. */
 type WithCategories = { categories?: { name: string }[] };
 
-function kitchen(k: Schemas["KitchenResponseDto"] & { completedOrdersCount?: number }, side: Side = "FOOD"): ShopKitchen {
+function kitchen(k: Schemas["KitchenResponseDto"] & { completedOrdersCount?: number }): ShopKitchen {
   return {
     id: k.id,
     vendor: "kitchen",
     slug: k.slug,
     name: k.name,
     emoji: k.emoji ?? null,
-    cuisine: k.cuisine ?? (side === "GROCERY" ? "Groceries" : "Home cooking"),
+    cuisine: k.cuisine ?? "Home cooking",
     area: k.area ?? "Makurdi",
     landmarkNote: k.landmarkNote ?? null,
     imageUrl: k.heroImageUrl ?? null,
@@ -70,16 +70,14 @@ function store(s: Schemas["StorePublicResponseDto"] & { verified?: boolean; comp
 /** Every request is live: a kitchen changes a price or sells out and the next
  *  page load shows it (CLAUDE.md rule 5). Nothing here is cached. */
 export async function listKitchens(side: Side = "FOOD", categoryId?: string): Promise<ShopKitchen[]> {
-  // Groceries come from kitchens that stock them and from stores, which are
-  // separate businesses with their own list. Food is kitchens only.
-  const [rows, stores] = await Promise.all([
-    api<Schemas["KitchenResponseDto"][]>("/kitchens", { query: { type: side, categoryId } }),
-    side === "GROCERY" ? api<Schemas["StorePublicResponseDto"][]>("/stores", { query: { categoryId } }) : Promise.resolve([]),
-  ]);
+  // Kitchens are food-only. Groceries come from stores alone, so the grocery
+  // list never asks the kitchens endpoint for anything.
+  const rows =
+    side === "GROCERY"
+      ? (await api<Schemas["StorePublicResponseDto"][]>("/stores", { query: { categoryId } })).map(store)
+      : (await api<Schemas["KitchenResponseDto"][]>("/kitchens", { query: { categoryId } })).map(kitchen);
   // Open places first; closed ones stay visible below, never hidden.
-  return [...rows.map((k) => kitchen(k, side)), ...stores.map(store)].sort(
-    (a, b) => Number(b.open) - Number(a.open) || a.name.localeCompare(b.name),
-  );
+  return rows.sort((a, b) => Number(b.open) - Number(a.open) || a.name.localeCompare(b.name));
 }
 
 /** A store's page: its sections of products, flagged ones already left out. */
@@ -99,6 +97,8 @@ export async function getStoreMenu(slug: string): Promise<ShopMenu | null> {
           description: p.description ?? "",
           priceKobo: nairaToKobo(p.priceNaira),
           soldOut: p.isSoldOut,
+          ratingAvg: p.ratingAvg,
+          ratingsCount: p.ratingsCount,
           imageUrl: p.imageUrl ?? null,
           tags: [],
           categories: categoryNames((p as WithCategories).categories),
@@ -112,14 +112,12 @@ export async function getStoreMenu(slug: string): Promise<ShopMenu | null> {
   }
 }
 
-export async function getKitchenMenu(slug: string, side: Side = "FOOD"): Promise<ShopMenu | null> {
+export async function getKitchenMenu(slug: string): Promise<ShopMenu | null> {
   try {
-    const k = await api<Schemas["KitchenWithMenuResponseDto"]>(`/kitchens/${encodeURIComponent(slug)}`, {
-      query: { type: side },
-    });
+    const k = await api<Schemas["KitchenWithMenuResponseDto"]>(`/kitchens/${encodeURIComponent(slug)}`);
     return {
-      ...kitchen(k, side),
-      side,
+      ...kitchen(k),
+      side: "FOOD",
       sections: [...k.sections]
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map((s) => ({
@@ -134,6 +132,8 @@ export async function getKitchenMenu(slug: string, side: Side = "FOOD"): Promise
               description: i.description ?? "",
               priceKobo: nairaToKobo(i.priceNaira),
               soldOut: i.isSoldOut,
+              ratingAvg: i.ratingAvg,
+              ratingsCount: i.ratingsCount,
               imageUrl: i.imageUrl ?? null,
               tags: (i.tags ?? []).map((t) => t.label),
               categories: categoryNames((i as WithCategories).categories),
@@ -155,7 +155,7 @@ export async function priceLines(
   side: Side = "FOOD",
   vendor: Vendor = "kitchen",
 ): Promise<PricedCart | null> {
-  const menu = vendor === "store" ? await getStoreMenu(slug) : await getKitchenMenu(slug, side);
+  const menu = vendor === "store" ? await getStoreMenu(slug) : await getKitchenMenu(slug);
   if (!menu) return null;
 
   const dishes = new Map(menu.sections.flatMap((s) => s.dishes).map((d) => [d.id, d]));

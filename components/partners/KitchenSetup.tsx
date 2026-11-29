@@ -27,6 +27,8 @@ import type { Bank, KitchenApplication } from "@/lib/partners/types";
 import { photoLockState, type PhotoUpdateRequest } from "@/lib/photo-lock";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { itemPhotoProblem } from "@/lib/partners/item-photo";
+import { uploadNewDishPhoto } from "@/app/(order)/my-kitchen/actions";
 import { AppealAnswer, BankForm, FormError, PhotoUpload, StatusBanner, Step, SubmitButton, field, fieldLabel } from "./parts";
 
 /**
@@ -390,6 +392,8 @@ function Dishes({ dishes, canAdd }: { dishes: KitchenApplication["dishes"]; canA
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoKey, setPhotoKey] = useState(0);
   const [error, setError] = useState("");
   const [busy, startTransition] = useTransition();
 
@@ -427,13 +431,22 @@ function Dishes({ dishes, canAdd }: { dishes: KitchenApplication["dishes"]; canA
           className="gap-md flex flex-col"
           onSubmit={(e) => {
             e.preventDefault();
+            const problem = itemPhotoProblem(photo);
+            if (problem) return setError(photo ? problem : "Add a photo of the dish.");
             startTransition(async () => {
-              const result = await addDish({ name, description, priceNaira: Number(price) });
+              // The photo goes up first; the dish is created with its URL.
+              const form = new FormData();
+              form.set("file", photo as File);
+              const uploaded = await uploadNewDishPhoto(form);
+              if (!uploaded.ok) return setError(`The photo didn't upload, so the dish wasn't added. ${uploaded.error}`);
+              const result = await addDish({ name, description, priceNaira: Number(price), imageUrl: uploaded.imageUrl });
               if (!result.ok) return setError(result.error);
               setError("");
               setName("");
               setDescription("");
               setPrice("");
+              setPhoto(null);
+              setPhotoKey((k) => k + 1);
             });
           }}
         >
@@ -450,6 +463,16 @@ function Dishes({ dishes, canAdd }: { dishes: KitchenApplication["dishes"]; canA
           <label className={fieldLabel}>
             What comes with it (optional)
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="With assorted meat" className={field} />
+          </label>
+          <label className={fieldLabel}>
+            Photo
+            <input
+              key={photoKey}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); setError(""); }}
+              className={cn(field, "file:bg-surface-raised file:text-text file:mr-md file:rounded-pill file:border-0 file:px-lg file:py-xs file:font-bold")}
+            />
           </label>
           <FormError>{error}</FormError>
           <SubmitButton busy={busy} idle="Add dish" working="Adding…" />

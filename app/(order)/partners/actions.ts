@@ -1,15 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { ApiError, api, type Schemas } from "@/lib/api/client";
-import { SCOPES } from "@/lib/api/scopes";
 import { clearTokens, readRefreshToken, storeTokens } from "@/lib/api/session";
-import { registrationFailureMessage, registrationRequest } from "@/lib/partners/register-side";
 import type { DocumentKind } from "@/lib/partners/types";
 import { e164 } from "@/lib/phone";
+import { partnerOtpRequestPath } from "@/lib/partners/otp-path";
+import type { PartnerSide } from "@/lib/partners/separate-account";
 import { resetFailureMessage, resetInputIssue, resetPath, type PartnerResetSide } from "@/lib/partners/password-reset";
 
 /**
@@ -72,9 +71,12 @@ function otpFailure(error: unknown, taken: string): Failure {
 }
 
 /** Email a code, to prove the address is theirs. Phones are saved as typed (WhatsApp codes can't be sent yet). */
-export async function requestPartnerEmailOtp(email: string): Promise<Done<{ resendCooldownSeconds: number }>> {
+export async function requestPartnerEmailOtp(
+  email: string,
+  side: PartnerSide,
+): Promise<Done<{ resendCooldownSeconds: number }>> {
   try {
-    const result = await api<Schemas["RequestOtpResponseDto"]>("/kitchen-auth/email-otp/request", {
+    const result = await api<Schemas["RequestOtpResponseDto"]>(partnerOtpRequestPath(side), {
       method: "POST",
       body: { email: email.trim().toLowerCase() },
     });
@@ -172,65 +174,6 @@ export async function applyStore(input: PartnerFields & { storeName: string }): 
     return { ok: true };
   } catch (error) {
     return applyFailure(error, "store");
-  }
-}
-
-const storeRegistrationSchema = z.object({
-  storeName: z.string().trim().min(2, "What is your store called?"),
-  areaId: z.string().min(1, "Pick the area your store is in."),
-});
-
-const kitchenRegistrationSchema = z.object({
-  kitchenName: z.string().trim().min(2, "What is your kitchen called?"),
-  areaId: z.string().min(1, "Pick the area your kitchen is in."),
-  cuisine: z.string().optional(),
-});
-
-function inputFailure(result: z.ZodSafeParseError<unknown>): Failure {
-  return { ok: false, error: result.error.issues[0]?.message ?? "Check what you entered and try again." };
-}
-
-/** The session to add a side with: the one the owner is signed in with (the
- *  backend accepts either token), preferring the side they are on. */
-async function heldPartnerScope(preferred: "kitchen" | "store"): Promise<"kitchen" | "store"> {
-  const jar = await cookies();
-  if (jar.get(SCOPES[preferred].access)?.value) return preferred;
-  return preferred === "kitchen" ? "store" : "kitchen";
-}
-
-/** Add a store to the business behind the current partner session. */
-export async function registerStoreForBusiness(input: { storeName: string; areaId: string }): Promise<Done> {
-  const parsed = storeRegistrationSchema.safeParse(input);
-  if (!parsed.success) return inputFailure(parsed);
-  const request = registrationRequest("store", parsed.data);
-
-  try {
-    await api(request.path, { method: "POST", scope: await heldPartnerScope("kitchen"), body: request.body });
-    revalidatePath(STORE_PAGE);
-    return { ok: true };
-  } catch (error) {
-    const message = registrationFailureMessage(error, "store");
-    return message ? { ok: false, error: message } : failure(error);
-  }
-}
-
-/** Add a kitchen to the business behind the current partner session. */
-export async function registerKitchenForBusiness(input: {
-  kitchenName: string;
-  areaId: string;
-  cuisine?: string;
-}): Promise<Done> {
-  const parsed = kitchenRegistrationSchema.safeParse(input);
-  if (!parsed.success) return inputFailure(parsed);
-  const request = registrationRequest("kitchen", parsed.data);
-
-  try {
-    await api(request.path, { method: "POST", scope: await heldPartnerScope("store"), body: request.body });
-    revalidatePath(KITCHEN_PAGE);
-    return { ok: true };
-  } catch (error) {
-    const message = registrationFailureMessage(error, "kitchen");
-    return message ? { ok: false, error: message } : failure(error);
   }
 }
 
@@ -637,8 +580,9 @@ export async function uploadKitchenCac(form: FormData): Promise<Done> {
 
 /** One dish. The first one also creates the section it sits in, so a new
  *  kitchen never has to learn what a "section" is before it can list food. */
-export async function addDish(input: { name: string; description: string; priceNaira: number }): Promise<Done> {
+export async function addDish(input: { name: string; description: string; priceNaira: number; imageUrl: string }): Promise<Done> {
   const name = input.name.trim();
+  if (!input.imageUrl) return { ok: false, error: "Choose a photo first." };
   if (name.length < 2) return { ok: false, error: "Give the dish a name." };
   if (!Number.isFinite(input.priceNaira) || input.priceNaira <= 0) return { ok: false, error: "Add a price." };
 
@@ -667,6 +611,7 @@ export async function addDish(input: { name: string; description: string; priceN
         sectionId,
         name,
         priceNaira: input.priceNaira,
+        imageUrl: input.imageUrl,
         ...(input.description.trim() ? { description: input.description.trim() } : {}),
       },
     });
