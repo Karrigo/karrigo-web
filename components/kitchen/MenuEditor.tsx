@@ -68,19 +68,17 @@ export function MenuEditor({
   kitchenName,
   sections,
   categories,
-  servesFood,
-  servesGrocery,
+  side,
   actions = KITCHEN_ACTIONS,
 }: {
   kitchenName: string;
   sections: MenuSection[];
   categories: Category[] | null;
-  servesFood: boolean;
-  servesGrocery: boolean;
+  /** Only picks the empty-state wording: a kitchen sells food, a store groceries. */
+  side: "FOOD" | "GROCERY";
   actions?: MenuActions;
 }) {
   const options = sections.map((s) => ({ id: s.id, label: s.label, type: s.type }));
-  const both = servesFood && servesGrocery;
 
   return (
     <ActionsContext.Provider value={actions}>
@@ -90,7 +88,7 @@ export function MenuEditor({
         <div className={panel}>
           <p className="text-site-title">{kitchenName} has no menu yet</p>
           <p className="text-site-body text-text-secondary mt-xs">
-            {servesGrocery && !servesFood
+            {side === "GROCERY"
               ? "Start with a section — Rice & grains, Drinks, Toiletries — then add the products that go in it."
               : "Start with a section — Swallow, Rice, Drinks — then add the dishes that go in it."}
           </p>
@@ -98,17 +96,17 @@ export function MenuEditor({
       )}
 
       {sections.map((s) => (
-        <Section key={s.id} section={s} options={options} showSide={both} />
+        <Section key={s.id} section={s} options={options} />
       ))}
 
-      <NewSection first={sections.length === 0} servesFood={servesFood} servesGrocery={servesGrocery} />
+      <NewSection first={sections.length === 0} />
     </div>
     </CategoriesContext.Provider>
     </ActionsContext.Provider>
   );
 }
 
-function Section({ section, options, showSide }: { section: MenuSection; options: { id: string; label: string; type: MenuSection["type"] }[]; showSide: boolean }) {
+function Section({ section, options }: { section: MenuSection; options: { id: string; label: string; type: MenuSection["type"] }[] }) {
   const actions = useContext(ActionsContext);
   const grocery = section.type === "GROCERY";
   const noun = grocery ? "product" : "dish";
@@ -124,9 +122,6 @@ function Section({ section, options, showSide }: { section: MenuSection; options
       <div className="gap-md flex flex-wrap items-baseline justify-between">
         <div className="min-w-0">
           <h2 className="text-h1 font-extrabold">{section.label}</h2>
-          {showSide && (
-            <p className="text-site-chip text-text-secondary mt-xs font-semibold">{grocery ? "Groceries" : "Food"}</p>
-          )}
           {section.note && <p className="text-site-label text-text-secondary mt-xs">{section.note}</p>}
         </div>
         <div className="gap-lg flex shrink-0">
@@ -576,11 +571,9 @@ function FlagNotice({ dish }: { dish: Dish }) {
   );
 }
 
-function NewSection({ first, servesFood, servesGrocery }: { first: boolean; servesFood: boolean; servesGrocery: boolean }) {
+function NewSection({ first }: { first: boolean }) {
   const actions = useContext(ActionsContext);
   const [open, setOpen] = useState(first);
-  const both = servesFood && servesGrocery;
-  const [type, setType] = useState<"FOOD" | "GROCERY" | "">(both ? "" : servesGrocery ? "GROCERY" : "FOOD");
 
   if (!open) {
     return (
@@ -592,38 +585,7 @@ function NewSection({ first, servesFood, servesGrocery }: { first: boolean; serv
   return (
     <section className={panel}>
       <h2 className="text-h1 font-extrabold">{first ? "Your first section" : "New section"}</h2>
-      {both && (
-        <div className="mt-md" role="radiogroup" aria-label="Which side is this section for?">
-          <p className="text-label font-bold">This section is for</p>
-          <div className="gap-sm mt-sm flex flex-wrap">
-            {(["FOOD", "GROCERY"] as const).map((side) => (
-              <button
-                key={side}
-                type="button"
-                role="radio"
-                aria-checked={type === side}
-                onClick={() => setType(side)}
-                className={cn(
-                  "rounded-pill text-nav-link px-lg py-sm font-bold transition-colors duration-(--duration-fast)",
-                  type === side ? "bg-text text-bg" : "bg-surface-raised text-text",
-                )}
-              >
-                {side === "FOOD" ? "Food" : "Groceries"}
-              </button>
-            ))}
-          </div>
-          <p className="text-site-chip text-text-secondary mt-xs">It can&rsquo;t be changed once the section is made.</p>
-        </div>
-      )}
-      <SectionForm
-        idle="Add section"
-        save={(input) =>
-          both && !type
-            ? Promise.resolve({ ok: false as const, error: "Choose whether this section is for food or groceries." })
-            : actions.addSection({ ...input, ...(type ? { type } : {}) })
-        }
-        done={() => setOpen(false)}
-      />
+      <SectionForm idle="Add section" save={(input) => actions.addSection(input)} done={() => setOpen(false)} />
     </section>
   );
 }

@@ -25,8 +25,6 @@ export const dishSchema = z.object({
 export const sectionSchema = z.object({
   label: z.string().trim().min(2, { message: "Give the section a name, like Swallow or Drinks." }).max(40, { message: "Keep the section name under 40 characters." }),
   note: z.string().trim().max(120, { message: "Keep the note under 120 characters." }),
-  /** Which side the section belongs to. Needed when the kitchen serves both. */
-  type: z.enum(["FOOD", "GROCERY"]).optional(),
 });
 
 export const appealSchema = z
@@ -34,10 +32,6 @@ export const appealSchema = z
   .trim()
   .min(1, { message: "Say why this should be put back." })
   .max(500, { message: "Keep the message under 500 characters." });
-
-export const sidesSchema = z
-  .object({ servesFood: z.boolean(), servesGrocery: z.boolean() })
-  .refine((s) => s.servesFood || s.servesGrocery, { message: "Keep at least one of food or groceries switched on." });
 
 /** The least a rider is paid per trip, typed in whole naira: 500 to 20,000
  *  in steps of 50. Longer trips pay more by distance on top of this. */

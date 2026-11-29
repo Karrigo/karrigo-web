@@ -14,7 +14,6 @@ import {
   profileSchema,
   riderFeeSchema,
   sectionSchema,
-  sidesSchema,
   ticketSchema,
 } from "@/lib/kitchen/schema";
 import type { DayHours, OrderStatus } from "@/lib/kitchen/types";
@@ -150,7 +149,7 @@ export async function saveHours(input: DayHours[]): Promise<Done> {
 
 /* ------------------------------------------------------------------ menu */
 
-export async function addSection(input: { label: string; note: string; type?: "FOOD" | "GROCERY" }): Promise<Done> {
+export async function addSection(input: { label: string; note: string }): Promise<Done> {
   const parsed = sectionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   try {
@@ -160,7 +159,6 @@ export async function addSection(input: { label: string; note: string; type?: "F
       body: {
         label: parsed.data.label,
         ...(parsed.data.note ? { note: parsed.data.note } : {}),
-        ...(parsed.data.type ? { type: parsed.data.type } : {}),
       },
     });
     changed();
@@ -329,19 +327,6 @@ export async function appealFlag(itemId: string, message: string): Promise<Done>
     return { ok: true };
   } catch (error) {
     return failure(error, { 409: "This product has no flag to appeal, or you've already appealed it." });
-  }
-}
-
-/** Whether the kitchen takes food orders, grocery orders, or both. */
-export async function saveSides(input: { servesFood: boolean; servesGrocery: boolean }): Promise<Done> {
-  const sides = sidesSchema.safeParse(input);
-  if (!sides.success) return { ok: false, error: firstIssue(sides.error) };
-  try {
-    await api("/kitchen-console/kitchen", { method: "PATCH", scope: "kitchen", body: sides.data });
-    changed();
-    return { ok: true };
-  } catch (error) {
-    return failure(error);
   }
 }
 
