@@ -468,14 +468,14 @@ export function Checkout({
                 placeholder="Phone number, e.g. 0803 123 4567"
                 inputMode="tel"
                 autoComplete="tel"
-                className="bg-bg-secondary rounded-field px-md py-sm"
+                className={cn(field, "py-sm")}
               />
               <input
                 value={confirmPhoneInput}
                 onChange={(e) => { setConfirmPhoneInput(e.target.value); setError(""); }}
                 placeholder="Type it again"
                 inputMode="tel"
-                className="bg-bg-secondary rounded-field px-md py-sm"
+                className={cn(field, "py-sm")}
               />
             </div>
           )}

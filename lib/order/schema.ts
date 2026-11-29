@@ -4,7 +4,8 @@ import { z } from "zod";
 
 const phone = z
   .string()
-  .transform((value) => value.replace(/\D/g, ""))
+  // Keep the digits; "+234 0803…" (a 0 typed after the country code) means 0803…
+  .transform((value) => value.replace(/\D/g, "").replace(/^2340/, "234"))
   .refine((digits) => /^0\d{10}$/.test(digits) || /^234\d{10}$/.test(digits), {
     message: "Enter an 11-digit phone number, like 0803 123 4567.",
   });
