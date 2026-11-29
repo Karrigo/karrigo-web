@@ -37,7 +37,6 @@ export default async function StorePartnerPage() {
   const fromKitchen = !storeSession && kitchenSession !== null;
   const registeringStore =
     (storeSession !== null && storeSession.storeId === null) || (fromKitchen && kitchenSession.storeId === null);
-  const owner = (storeSession ?? kitchenSession)?.isOwner ?? false;
 
   return (
     <div className="mx-auto max-w-[760px]">
@@ -69,7 +68,7 @@ export default async function StorePartnerPage() {
           </p>
         </div>
       ) : registeringStore ? (
-        <AddOtherSide side="store" areas={areas} isOwner={owner} />
+        <AddOtherSide side="store" />
       ) : fromKitchen ? (
         <SignInToOtherSide side="store" />
       ) : (

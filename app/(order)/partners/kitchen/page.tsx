@@ -35,7 +35,6 @@ export default async function KitchenPartnerPage() {
   // business's kitchen now, or (it already exists) sign in to it.
   const fromStore = !kitchenSession && storeSession !== null;
   const registeringKitchen = (kitchenSession !== null && kitchenSession.kitchenId === null) || (fromStore && storeSession.kitchenId === null);
-  const owner = (kitchenSession ?? storeSession)?.isOwner ?? false;
 
   return (
     <div className="mx-auto max-w-[760px]">
@@ -59,7 +58,7 @@ export default async function KitchenPartnerPage() {
           updateRequest={updateRequest}
         />
       ) : registeringKitchen ? (
-        <AddOtherSide side="kitchen" areas={areas} isOwner={owner} />
+        <AddOtherSide side="kitchen" />
       ) : fromStore ? (
         <SignInToOtherSide side="kitchen" />
       ) : (
