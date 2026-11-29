@@ -12,6 +12,7 @@ import type { ShopMenu } from "@/lib/shop/types";
 import { cn } from "@/lib/cn";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { QtyStepper } from "./QtyStepper";
+import { DishRating } from "@/components/order/DishRating";
 
 export function KitchenMenu({
   menu,
@@ -141,6 +142,7 @@ export function KitchenMenu({
                       )}
                       <div className={cn("min-w-0 flex-1", dish.soldOut && "opacity-50")}>
                         <div className="text-site-question">{dish.name}</div>
+                        <DishRating avg={dish.ratingAvg} count={dish.ratingsCount} />
                         {dish.unit && <div className="text-site-label text-text-secondary mt-xs">{dish.unit}</div>}
                         {dish.categories.length > 0 && (
                           <div className="gap-xs mt-xs flex flex-wrap">

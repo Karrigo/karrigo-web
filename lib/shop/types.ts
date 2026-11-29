@@ -10,6 +10,9 @@ export type ShopDish = {
   description: string;
   priceKobo: number;
   soldOut: boolean;
+  /** Customers' average rating of this dish or product, and how many ratings. */
+  ratingAvg: number;
+  ratingsCount: number;
   imageUrl: string | null;
   tags: string[];
   /** Names of the global categories the item is filed under; empty if none. */

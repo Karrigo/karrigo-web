@@ -2497,8 +2497,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rate a KITCHEN or RIDER on a delivered order. Recomputes the target’s ratingAvg/ratingsCount. */
+        /** Rate a dish (MENU_ITEM), a grocery product (STORE_PRODUCT) or the RIDER of a delivered order, within 14 days of delivery. Recomputes the target’s ratingAvg/ratingsCount. KITCHEN is no longer rated (409). */
         post: operations["ReviewsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reviews/orders/{orderId}/reviewable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What can still be rated on an order: its dishes, products and rider, and until when. */
+        get: operations["ReviewsController_reviewable"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4001,7 +4018,7 @@ export interface components {
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
             /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            onboardingMissing: ("MENU_ITEM" | "LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
@@ -4319,6 +4336,9 @@ export interface components {
             imageUrl: string | null;
             unit: string | null;
             isSoldOut: boolean;
+            /** @description Customers' average rating of this product. */
+            ratingAvg: number;
+            ratingsCount: number;
             tags: {
                 label: string;
                 tone: string;
@@ -4543,6 +4563,9 @@ export interface components {
             imageUrl: string | null;
             unit: string | null;
             isSoldOut: boolean;
+            /** @description Customers' average rating of this product; meaningful once ratingsCount is a few. */
+            ratingAvg: number;
+            ratingsCount: number;
             /** @description Empty when uncategorised. */
             categories: components["schemas"]["ItemCategoryDto"][];
         };
@@ -4712,7 +4735,7 @@ export interface components {
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
             /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            onboardingMissing: ("MENU_ITEM" | "LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
@@ -4829,6 +4852,9 @@ export interface components {
             imageUrl: string | null;
             unit: string | null;
             isSoldOut: boolean;
+            /** @description Customers' average rating of this dish; meaningful once ratingsCount is a few. */
+            ratingAvg: number;
+            ratingsCount: number;
             tags: components["schemas"]["MenuItemTagDto"][] | null;
             sortOrder: number;
             /** Format: date-time */
@@ -5808,6 +5834,12 @@ export interface components {
             ratingAvg: number;
             ratingsCount: number;
         };
+        AdminReviewItemDto: {
+            id: string;
+            name: string;
+            ratingAvg: number;
+            ratingsCount: number;
+        };
         AdminReviewListItemDto: {
             author: components["schemas"]["AdminPersonSummaryDto"];
             order: components["schemas"]["AdminReviewOrderDto"];
@@ -5816,6 +5848,8 @@ export interface components {
             authorId: string;
             kitchenId: string | null;
             riderId: string | null;
+            menuItemId: string | null;
+            storeProductId: string | null;
             rating: number;
             comment: string | null;
             isHidden: boolean;
@@ -5824,6 +5858,8 @@ export interface components {
             /** @description Current rating, after any moderation. */
             kitchen: components["schemas"]["AdminReviewKitchenDto"] | null;
             rider: components["schemas"]["AdminReviewRiderDto"] | null;
+            menuItem: components["schemas"]["AdminReviewItemDto"] | null;
+            storeProduct: components["schemas"]["AdminReviewItemDto"] | null;
         };
         AdminReviewPageDto: {
             items: components["schemas"]["AdminReviewListItemDto"][];
@@ -5841,6 +5877,8 @@ export interface components {
             authorId: string;
             kitchenId: string | null;
             riderId: string | null;
+            menuItemId: string | null;
+            storeProductId: string | null;
             rating: number;
             comment: string | null;
             isHidden: boolean;
@@ -5849,6 +5887,8 @@ export interface components {
             /** @description Current rating, after any moderation. */
             kitchen: components["schemas"]["AdminReviewKitchenDto"] | null;
             rider: components["schemas"]["AdminReviewRiderDto"] | null;
+            menuItem: components["schemas"]["AdminReviewItemDto"] | null;
+            storeProduct: components["schemas"]["AdminReviewItemDto"] | null;
         };
         AdminInviterDto: {
             id: string;
@@ -6176,7 +6216,11 @@ export interface components {
         SubmitReviewDto: {
             orderId: string;
             /** @enum {string} */
-            target: "KITCHEN" | "RIDER";
+            target: "MENU_ITEM" | "STORE_PRODUCT" | "RIDER" | "KITCHEN";
+            /** @description The dish being rated (target MENU_ITEM); must be on the order. */
+            menuItemId?: string;
+            /** @description The grocery product being rated (target STORE_PRODUCT); must be on the order. */
+            storeProductId?: string;
             rating: number;
             comment?: string;
         };
@@ -6186,11 +6230,35 @@ export interface components {
             authorId: string;
             kitchenId: string | null;
             riderId: string | null;
+            menuItemId: string | null;
+            storeProductId: string | null;
             rating: number;
             comment: string | null;
             isHidden: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        ReviewableItemDto: {
+            /** @enum {string} */
+            target: "MENU_ITEM" | "STORE_PRODUCT";
+            imageUrl: string | null;
+            /** @description The dish or product id to send back as menuItemId / storeProductId. */
+            id: string;
+            name: string;
+            /** @description True once this customer has rated it on this order. */
+            rated: boolean;
+        };
+        ReviewableRiderDto: {
+            rated: boolean;
+        };
+        ReviewableOrderDto: {
+            /** Format: date-time */
+            windowEndsAt: string | null;
+            items: components["schemas"]["ReviewableItemDto"][];
+            rider: components["schemas"]["ReviewableRiderDto"] | null;
+            orderId: string;
+            /** @description DELIVERED, inside the rating window, and something is still unrated. */
+            canRate: boolean;
         };
         FollowKitchenDto: {
             notifyWhenOpen?: boolean;
@@ -6226,7 +6294,7 @@ export interface components {
             /** @description Verification photos uploaded so far; the kitchen needs exactly KITCHEN_PHOTOS_REQUIRED. */
             verificationPhotoCount: number;
             /** @description What an admin still needs before approving: location, photos, owner photo, storefront image, rider fee, a confirmed payout account and a first dish/product. Empty = onboarding done. */
-            onboardingMissing: ("LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT" | "MENU_ITEM")[];
+            onboardingMissing: ("MENU_ITEM" | "LOCATION" | "VERIFICATION_PHOTOS" | "OWNER_PHOTO" | "STOREFRONT_IMAGE" | "RIDER_FEE" | "PAYOUT_ACCOUNT")[];
             /** @description Short-lived signed URL of the owner's photo, if uploaded. Only on the kitchen's own profile read. */
             ownerPhotoUrl?: string | null;
             /** @description Short-lived signed URL of the optional CAC certificate, if uploaded. */
@@ -12077,6 +12145,10 @@ export interface operations {
                 isHidden?: boolean;
                 kitchenId?: string;
                 riderId?: string;
+                menuItemId?: string;
+                storeProductId?: string;
+                /** @description Only reviews of this kind of target (KITCHEN = the old, no-longer-collected kitchen reviews). */
+                target?: "MENU_ITEM" | "STORE_PRODUCT" | "RIDER" | "KITCHEN";
                 /** @description Exact star rating, 1–5. */
                 rating?: number;
                 /** @description 1-based page number. */
@@ -12999,7 +13071,7 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewResponseDto"];
                 };
             };
-            /** @description Order not yet DELIVERED, spans multiple kitchens (for a KITCHEN review), or has no assigned rider (for a RIDER review). */
+            /** @description Order not yet DELIVERED, the rating window (14 days) has closed, the dish or product was not on the order, or no rider was assigned (for a RIDER review). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -13020,8 +13092,43 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description You've already rated this. */
+            /** @description You've already rated this, or the target is KITCHEN (no longer rated). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewsController_reviewable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewableOrderDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Order doesn't exist or isn't the caller's to rate. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
