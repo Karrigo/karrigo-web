@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { TrackOrder } from "@/components/order/TrackOrder";
 import { fetchOrder } from "@/app/(order)/actions";
 import { getCustomer } from "@/lib/shop/session";
-import { SITE_URL } from "@/lib/app-links";
 
 export const metadata: Metadata = { title: "Track your order · Karrigo", robots: { index: false } };
 
@@ -18,10 +17,10 @@ export default async function TrackPage({ searchParams }: PageProps<"/track">) {
   if (!(await getCustomer())) {
     redirect(`/login?next=${encodeURIComponent(`/track?order=${id}`)}`);
   }
-  if (!id) return <TrackOrder initial={null} error="Open the tracking link from your order confirmation." siteUrl={SITE_URL} />;
+  if (!id) return <TrackOrder initial={null} error="Open the tracking link from your order confirmation." />;
 
   const result = await fetchOrder(id);
   return result.ok
-    ? <TrackOrder initial={result.order} error={null} siteUrl={SITE_URL} />
-    : <TrackOrder initial={null} error={result.error} siteUrl={SITE_URL} />;
+    ? <TrackOrder initial={result.order} error={null} />
+    : <TrackOrder initial={null} error={result.error} />;
 }
