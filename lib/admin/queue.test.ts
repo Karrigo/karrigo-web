@@ -7,7 +7,6 @@ describe("admin queue kitchen details", () => {
     const kitchen = {
       id: "k1", name: "Mama Put", status: "PENDING", area: "Yaba", cuisine: "Nigerian",
       createdAt: new Date(Date.UTC(2026, 9, 1)).toISOString(), riderBaseFeeNaira: 500,
-      servesFood: true, servesGrocery: true,
     } as unknown as Schemas["KitchenResponseDto"];
     const keys = kitchenItem(kitchen).fields.map((f) => f.key);
     expect(keys).not.toContain("Sells");

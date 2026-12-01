@@ -4059,10 +4059,6 @@ export interface components {
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
-            servesFood: boolean;
-            /** @deprecated */
-            servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
             /** @enum {string} */
@@ -4783,10 +4779,6 @@ export interface components {
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
-            servesFood: boolean;
-            /** @deprecated */
-            servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
             /** @enum {string} */
@@ -6342,10 +6334,6 @@ export interface components {
             cacDocumentUrl?: string | null;
             ratingAvg: number;
             ratingsCount: number;
-            /** @deprecated */
-            servesFood: boolean;
-            /** @deprecated */
-            servesGrocery: boolean;
             maxItemsPerOrder: number | null;
             minOrderNaira: number | null;
             /** @enum {string} */
@@ -6411,10 +6399,6 @@ export interface components {
             noticeText?: string;
             riderBaseFeeNaira?: number;
             isOpen?: boolean;
-            /** @deprecated */
-            servesFood?: boolean;
-            /** @deprecated */
-            servesGrocery?: boolean;
         };
         KitchenHoursResponseDto: {
             id: string;
@@ -6483,11 +6467,6 @@ export interface components {
             label: string;
             note?: string;
             sortOrder?: number;
-            /**
-             * @deprecated
-             * @enum {string}
-             */
-            type?: "FOOD" | "GROCERY";
         };
         MenuSectionResponseDto: {
             id: string;
