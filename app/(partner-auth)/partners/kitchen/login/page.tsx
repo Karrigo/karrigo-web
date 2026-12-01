@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { KitchenLogin } from "@/components/partners/KitchenApply";
-import { getPartner } from "@/lib/partners/data";
+import { redirectIfSignedIn } from "@/lib/auth-pages.server";
 
 export const metadata: Metadata = { title: "Kitchen log in · Karrigo" };
 
 export default async function KitchenLoginPage() {
-  // The kitchen has its own session: a store login does not open it. With a
-  // kitchen it opens the console; an owner whose business has none goes to
-  // the kitchen page to register one.
-  const partner = await getPartner("kitchen");
-  if (partner) redirect(partner.kitchenId ? "/my-kitchen" : "/partners/kitchen");
+  // The kitchen has its own session: a store login does not open it, so a
+  // store owner may still reach this page to add the kitchen. Anyone else
+  // already signed in is sent on (see authPageRedirect).
+  await redirectIfSignedIn("kitchen");
   return <KitchenLogin />;
 }
