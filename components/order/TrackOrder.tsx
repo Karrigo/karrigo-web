@@ -55,11 +55,9 @@ function isOver(status: Status) {
 export function TrackOrder({
   initial,
   error,
-  siteUrl,
 }: {
   initial: TrackedOrder | null;
   error: string | null;
-  siteUrl: string;
 }) {
   const router = useRouter();
   const [order, setOrder] = useState(initial);
@@ -291,23 +289,6 @@ export function TrackOrder({
           )}
 
           <div className="mt-xl gap-sm flex flex-wrap">
-            {order.trackingToken && (
-              <button
-                type="button"
-                className="bg-accent text-on-accent rounded-pill text-nav-link px-xl py-md font-bold"
-                onClick={async () => {
-                  const link = `${siteUrl}/track/${order.trackingToken}`;
-                  try {
-                    await navigator.clipboard.writeText(link);
-                    say("Tracking link copied — anyone with it can follow this delivery");
-                  } catch {
-                    say(link);
-                  }
-                }}
-              >
-                Share tracking link
-              </button>
-            )}
             {canPay && order.gift?.role !== "received" ? (
               <Button
                 type="button"

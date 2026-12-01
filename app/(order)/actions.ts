@@ -669,7 +669,6 @@ export type TrackedOrder = {
   gift?: TrackedGift;
   id: string;
   code: string;
-  trackingToken: string | null;
   status: Schemas["OrderWithDetailsResponseDto"]["status"];
   kitchen: string;
   kitchenSlug: string;
@@ -741,7 +740,6 @@ export async function fetchOrder(id: string): Promise<Done<{ order: TrackedOrder
           : {}),
         id: o.id,
         code: o.code,
-        trackingToken: o.trackingToken,
         status: o.status,
         kitchen: vendorNames(o),
         kitchenSlug: place?.slug ?? "",
