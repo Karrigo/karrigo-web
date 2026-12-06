@@ -61,7 +61,7 @@ export default function ContactPage() {
                 </a>
               </div>
             )}
-            {hours && <p className="text-site-answer text-text-secondary">{hours}</p>}
+            {hours && <p className="text-site-answer text-text-secondary">We reply {hours}.</p>}
           </div>
         ) : (
           <p className="text-site-answer text-text-secondary max-w-[52ch]">
