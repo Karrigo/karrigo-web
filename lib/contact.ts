@@ -6,8 +6,8 @@
 export const CONTACT = {
   /** International format without the plus, e.g. "2348031234567". */
   whatsapp: null as string | null,
-  email: null as string | null,
-  hours: null as string | null,
+  email: "support@karrigo.app" as string | null,
+  hours: "Mon–Sat, 8am–8pm WAT" as string | null,
 };
 
 export const whatsappLink = (number: string, text?: string) =>
