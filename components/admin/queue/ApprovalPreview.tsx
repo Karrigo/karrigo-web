@@ -36,6 +36,8 @@ export function ApprovalPreview({
 }) {
   const [state, setState] = useState<Loaded | { id: string; error: string } | null>(null);
   const [all, setAll] = useState(false);
+  /** Which business's photos are revealed. Hidden until asked for, and again for the next one opened. */
+  const [photosFor, setPhotosFor] = useState<string | null>(null);
   const noun = kind === "kitchens" ? "Dishes" : "Products";
 
   useEffect(() => {
@@ -69,10 +71,20 @@ export function ApprovalPreview({
   return (
     <Block>
       <Eyebrow className="text-[10.5px]">What you are approving</Eyebrow>
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <ImageTile label="Storefront image" url={current.hero} title={title} onOpen={onOpenImage} />
-        <ImageTile label="Owner's photo" url={current.owner} title={title} onOpen={onOpenImage} />
-      </div>
+      <button
+        type="button"
+        aria-expanded={photosFor === id}
+        onClick={() => setPhotosFor(photosFor === id ? null : id)}
+        className="text-accent-text mt-2 text-[12.5px] font-semibold"
+      >
+        {photosFor === id ? "Hide photos" : "Show storefront and owner photos"}
+      </button>
+      {photosFor === id && (
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <ImageTile label="Storefront image" url={current.hero} title={title} onOpen={onOpenImage} />
+          <ImageTile label="Owner's photo" url={current.owner} title={title} onOpen={onOpenImage} />
+        </div>
+      )}
 
       <div className="mt-3">
         {hasPin(current.lat, current.lng) ? (
