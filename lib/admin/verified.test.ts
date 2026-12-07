@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { isVerified, parseVerifiedFilter, verifiedParam, verifiedQuery } from "./verified";
+import { isVerified, parseVerifiedFilter, verifiedBlockedReason, verifiedParam, verifiedQuery } from "./verified";
 
 describe("parseVerifiedFilter", () => {
   test("reads true and false", () => {
@@ -39,5 +39,24 @@ describe("isVerified", () => {
     expect(isVerified({ verifiedAt: "2026-01-01T00:00:00Z" })).toBe(true);
     expect(isVerified({ verifiedAt: null })).toBe(false);
     expect(isVerified({})).toBe(false);
+  });
+});
+
+describe("verifiedBlockedReason", () => {
+  test("a business that was never approved can't be verified yet", () => {
+    expect(verifiedBlockedReason({ verified: false, neverApproved: true }, "kitchen")).toBe(
+      "Approve this kitchen before verifying it.",
+    );
+    expect(verifiedBlockedReason({ verified: false, neverApproved: true }, "store")).toBe(
+      "Approve this store before verifying it.",
+    );
+  });
+
+  test("an approved business can be verified", () => {
+    expect(verifiedBlockedReason({ verified: false, neverApproved: false }, "kitchen")).toBeNull();
+  });
+
+  test("removing verification is never blocked, even on a never-approved row", () => {
+    expect(verifiedBlockedReason({ verified: true, neverApproved: true }, "store")).toBeNull();
   });
 });
