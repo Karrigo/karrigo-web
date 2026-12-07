@@ -70,18 +70,20 @@ export function ApprovalPreview({
 
   return (
     <Block>
-      <Eyebrow className="text-[10.5px]">What you are approving</Eyebrow>
-      <button
-        type="button"
-        aria-expanded={photosFor === id}
-        onClick={() => setPhotosFor(photosFor === id ? null : id)}
-        className="text-accent-text mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold"
-      >
-        <EyeIcon off={photosFor === id} />
-        {photosFor === id ? "Hide photos" : "Show storefront and owner photos"}
-      </button>
+      <div className="flex items-center justify-between gap-3">
+        <Eyebrow className="text-[10.5px]">What you are approving</Eyebrow>
+        <button
+          type="button"
+          aria-expanded={photosFor === id}
+          onClick={() => setPhotosFor(photosFor === id ? null : id)}
+          className="border-text/12 text-accent-text inline-flex flex-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold"
+        >
+          <EyeIcon off={photosFor === id} />
+          {photosFor === id ? "Hide photos" : "Show photos"}
+        </button>
+      </div>
       {photosFor === id && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3.5 grid grid-cols-2 gap-2">
           <ImageTile label="Storefront image" url={current.hero} title={title} onOpen={onOpenImage} />
           <ImageTile label="Owner's photo" url={current.owner} title={title} onOpen={onOpenImage} />
         </div>
