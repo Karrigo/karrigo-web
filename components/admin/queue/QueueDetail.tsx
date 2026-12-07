@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin/queue";
 import type { AdminRole } from "@/lib/admin/types";
 import { Eyebrow, StatusChip, type Tone } from "@/components/admin/ui";
+import { ApprovalPreview } from "@/components/admin/queue/ApprovalPreview";
 import { VERIFICATION_PHOTOS_REQUIRED, photosNeededText } from "@/lib/kitchen/types";
 import { setVerified } from "@/app/(admin)/admin/moderation-actions";
 import { kitchenDetail, riderDocumentUrl, storePhotos } from "@/app/(admin)/admin/queue-actions";
@@ -425,6 +426,15 @@ export function QueueDetail({
             )}
           </div>
         </div>
+      )}
+
+      {isPartner && (
+        <ApprovalPreview
+          kind={kind as "kitchens" | "stores"}
+          id={item.id}
+          title={item.title}
+          onOpenImage={(title, url) => setViewing({ title, url, error: null })}
+        />
       )}
 
       {isPartner && photos && photos.length > 0 && (
