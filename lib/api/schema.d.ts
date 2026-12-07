@@ -1665,6 +1665,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/kitchens/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A kitchen's dishes (name, price, photo, sold-out, section), a page at a time, in menu order. Works for any status, so ops can review a PENDING kitchen before approving. */
+        get: operations["AdminController_listKitchenItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/kitchens/{id}/status": {
         parameters: {
             query?: never;
@@ -2379,6 +2396,23 @@ export interface paths {
         put?: never;
         /** Create a store (ACTIVE, no approval step) with an OWNER login. The temporary password is returned once and never stored in plain text. The owner signs in with the returned `ownerEmail` (stored lowercased; login ignores case). SUPER_ADMIN only. Writes an AuditLog row. */
         post: operations["AdminStoresController_createStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stores/{id}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A store's products (name, price, photo, sold-out, section), a page at a time, in shelf order. Works for any status, so ops can review a PENDING store before approving. */
+        get: operations["AdminStoresController_listStoreProducts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4836,6 +4870,21 @@ export interface components {
             recentOrders: components["schemas"]["AdminKitchenRecentOrderDto"][];
             /** @description Latest 10 KITCHEN_PAYOUT transactions. */
             recentPayouts: components["schemas"]["TransactionResponseDto"][];
+        };
+        AdminCatalogItemDto: {
+            id: string;
+            name: string;
+            priceNaira: number;
+            unit: string | null;
+            imageUrl: string | null;
+            isSoldOut: boolean;
+            sectionName: string | null;
+        };
+        AdminCatalogPageDto: {
+            items: components["schemas"]["AdminCatalogItemDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
         };
         UpdateKitchenStatusDto: {
             /** @enum {string} */
@@ -10791,6 +10840,50 @@ export interface operations {
             };
         };
     };
+    AdminController_listKitchenItems: {
+        parameters: {
+            query: {
+                /** @description 1-based page number. */
+                page: number;
+                /** @description Rows per page, at most 100. */
+                pageSize: number;
+                /** @description Inclusive lower bound (ISO 8601). */
+                from?: string;
+                /** @description Exclusive upper bound (ISO 8601). */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCatalogPageDto"];
+                };
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Kitchen not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_updateKitchenStatus: {
         parameters: {
             query?: never;
@@ -11532,6 +11625,14 @@ export interface operations {
     AdminController_listOrders: {
         parameters: {
             query: {
+                /** @description 1-based page number. */
+                page: number;
+                /** @description Rows per page, at most 100. */
+                pageSize: number;
+                /** @description Inclusive lower bound (ISO 8601). */
+                from?: string;
+                /** @description Exclusive upper bound (ISO 8601). */
+                to?: string;
                 /** @description Current pointer state, or at least two recorded assignments regardless of current state. */
                 riderState?: "UNASSIGNED" | "ASSIGNED" | "REASSIGNED";
                 status?: "PLACED" | "AWAITING_PAYMENT" | "ACCEPTED" | "PREPARING" | "READY" | "PICKED_UP" | "DELIVERING" | "DELIVERED" | "CANCELLED" | "REFUNDED";
@@ -11543,14 +11644,6 @@ export interface operations {
                 customerId?: string;
                 /** @description Matches part of the order code or the customer's phone number. */
                 q?: string;
-                /** @description 1-based page number. */
-                page: number;
-                /** @description Rows per page, at most 100. */
-                pageSize: number;
-                /** @description Inclusive lower bound (ISO 8601). */
-                from?: string;
-                /** @description Exclusive upper bound (ISO 8601). */
-                to?: string;
             };
             header?: never;
             path?: never;
@@ -11614,13 +11707,6 @@ export interface operations {
     AdminController_listTransactions: {
         parameters: {
             query: {
-                type?: "ORDER_CHARGE" | "REFUND" | "KITCHEN_PAYOUT" | "STORE_PAYOUT" | "RIDER_PAYOUT" | "CASH_SETTLEMENT" | "CREDIT_ISSUED" | "CREDIT_REDEEMED";
-                status?: "PENDING" | "FAILED" | "SETTLED";
-                /** @description Ledger rows whose party is this kitchen (KITCHEN_PAYOUT). */
-                kitchenId?: string;
-                /** @description Ledger rows whose party is this User — a customer or a rider's User id. */
-                userId?: string;
-                orderId?: string;
                 /** @description 1-based page number. */
                 page: number;
                 /** @description Rows per page, at most 100. */
@@ -11629,6 +11715,13 @@ export interface operations {
                 from?: string;
                 /** @description Exclusive upper bound (ISO 8601). */
                 to?: string;
+                type?: "ORDER_CHARGE" | "REFUND" | "KITCHEN_PAYOUT" | "STORE_PAYOUT" | "RIDER_PAYOUT" | "CASH_SETTLEMENT" | "CREDIT_ISSUED" | "CREDIT_REDEEMED";
+                status?: "PENDING" | "FAILED" | "SETTLED";
+                /** @description Ledger rows whose party is this kitchen (KITCHEN_PAYOUT). */
+                kitchenId?: string;
+                /** @description Ledger rows whose party is this User — a customer or a rider's User id. */
+                userId?: string;
+                orderId?: string;
             };
             header?: never;
             path?: never;
@@ -11973,10 +12066,6 @@ export interface operations {
     AdminPeopleController_listUsers: {
         parameters: {
             query: {
-                role?: "CUSTOMER" | "RIDER";
-                status?: "ACTIVE" | "SUSPENDED" | "DELETED";
-                /** @description Matches part of the name, phone, or email. */
-                q?: string;
                 /** @description 1-based page number. */
                 page: number;
                 /** @description Rows per page, at most 100. */
@@ -11985,6 +12074,10 @@ export interface operations {
                 from?: string;
                 /** @description Exclusive upper bound (ISO 8601). */
                 to?: string;
+                role?: "CUSTOMER" | "RIDER";
+                status?: "ACTIVE" | "SUSPENDED" | "DELETED";
+                /** @description Matches part of the name, phone, or email. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -12095,13 +12188,6 @@ export interface operations {
     AdminSupportController_listTickets: {
         parameters: {
             query: {
-                status?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
-                channel?: "WHATSAPP" | "IN_APP";
-                /** @description USER = a customer or rider filed it; KITCHEN_STAFF = kitchen console. */
-                actorType?: "USER" | "KITCHEN_STAFF";
-                orderId?: string;
-                /** @description Matches part of the subject. */
-                q?: string;
                 /** @description 1-based page number. */
                 page: number;
                 /** @description Rows per page, at most 100. */
@@ -12110,6 +12196,13 @@ export interface operations {
                 from?: string;
                 /** @description Exclusive upper bound (ISO 8601). */
                 to?: string;
+                status?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+                channel?: "WHATSAPP" | "IN_APP";
+                /** @description USER = a customer or rider filed it; KITCHEN_STAFF = kitchen console. */
+                actorType?: "USER" | "KITCHEN_STAFF";
+                orderId?: string;
+                /** @description Matches part of the subject. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -12213,6 +12306,14 @@ export interface operations {
     AdminSupportController_listReviews: {
         parameters: {
             query: {
+                /** @description 1-based page number. */
+                page: number;
+                /** @description Rows per page, at most 100. */
+                pageSize: number;
+                /** @description Inclusive lower bound (ISO 8601). */
+                from?: string;
+                /** @description Exclusive upper bound (ISO 8601). */
+                to?: string;
                 isHidden?: boolean;
                 kitchenId?: string;
                 riderId?: string;
@@ -12222,14 +12323,6 @@ export interface operations {
                 target?: "MENU_ITEM" | "STORE_PRODUCT" | "RIDER" | "KITCHEN";
                 /** @description Exact star rating, 1–5. */
                 rating?: number;
-                /** @description 1-based page number. */
-                page: number;
-                /** @description Rows per page, at most 100. */
-                pageSize: number;
-                /** @description Inclusive lower bound (ISO 8601). */
-                from?: string;
-                /** @description Exclusive upper bound (ISO 8601). */
-                to?: string;
             };
             header?: never;
             path?: never;
@@ -12471,12 +12564,6 @@ export interface operations {
     AdminTeamController_listAuditLog: {
         parameters: {
             query: {
-                actorAdminId?: string;
-                /** @description e.g. Order, Kitchen, Rider, User, SupportTicket, Review, Admin, PromoCode. */
-                entity?: string;
-                entityId?: string;
-                /** @description Exact action, e.g. `order.refunded`. */
-                action?: string;
                 /** @description 1-based page number. */
                 page: number;
                 /** @description Rows per page, at most 100. */
@@ -12485,6 +12572,12 @@ export interface operations {
                 from?: string;
                 /** @description Exclusive upper bound (ISO 8601). */
                 to?: string;
+                actorAdminId?: string;
+                /** @description e.g. Order, Kitchen, Rider, User, SupportTicket, Review, Admin, PromoCode. */
+                entity?: string;
+                entityId?: string;
+                /** @description Exact action, e.g. `order.refunded`. */
+                action?: string;
             };
             header?: never;
             path?: never;
@@ -12541,10 +12634,6 @@ export interface operations {
     AdminGrowthController_listPromoCodes: {
         parameters: {
             query: {
-                /** @description true = usable at checkout right now (not deactivated, not expired, not used up). */
-                active?: boolean;
-                /** @description Matches part of the code. */
-                q?: string;
                 /** @description 1-based page number. */
                 page: number;
                 /** @description Rows per page, at most 100. */
@@ -12553,6 +12642,10 @@ export interface operations {
                 from?: string;
                 /** @description Exclusive upper bound (ISO 8601). */
                 to?: string;
+                /** @description true = usable at checkout right now (not deactivated, not expired, not used up). */
+                active?: boolean;
+                /** @description Matches part of the code. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -12758,6 +12851,50 @@ export interface operations {
             };
             /** @description Owner email already in use. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminStoresController_listStoreProducts: {
+        parameters: {
+            query: {
+                /** @description 1-based page number. */
+                page: number;
+                /** @description Rows per page, at most 100. */
+                pageSize: number;
+                /** @description Inclusive lower bound (ISO 8601). */
+                from?: string;
+                /** @description Exclusive upper bound (ISO 8601). */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCatalogPageDto"];
+                };
+            };
+            /** @description Missing or invalid admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Store not found. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
