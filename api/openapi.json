@@ -1998,6 +1998,86 @@
         ]
       }
     },
+    "/v1/store-console/store/hours": {
+      "get": {
+        "operationId": "StoreConsoleController_getHours",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KitchenHoursResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid partner access token. 409 NO_STORE if the business has no store yet."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s operating hours, one row per day. Returns the preset (isDefault: true) until the store saves its own.",
+        "tags": [
+          "Store Console"
+        ]
+      },
+      "patch": {
+        "operationId": "StoreConsoleController_updateHours",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKitchenHoursDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KitchenHoursResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Times missing, close not after open, or outside 07:00–22:00."
+          },
+          "401": {
+            "description": "Missing or invalid partner access token. 409 NO_STORE if the business has no store yet."
+          },
+          "403": {
+            "description": "Caller is STAFF, not OWNER."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the store’s operating hours — always all 7 days, within 07:00–22:00. OWNER only.",
+        "tags": [
+          "Store Console"
+        ]
+      }
+    },
     "/v1/store-console/store/appeal": {
       "post": {
         "operationId": "StoreConsoleController_appeal",
@@ -13065,6 +13145,76 @@
           "address"
         ]
       },
+      "KitchenHoursResponseDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "number"
+          },
+          "isClosed": {
+            "type": "boolean"
+          },
+          "openTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "closeTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True while the business has not saved its own hours — the preset applies."
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "isClosed",
+          "openTime",
+          "closeTime",
+          "isDefault"
+        ]
+      },
+      "DayHoursInputDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "number",
+            "description": "0=Sunday .. 6=Saturday — matches JS Date.getDay().",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "isClosed": {
+            "type": "boolean"
+          },
+          "openTime": {
+            "type": "string"
+          },
+          "closeTime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "isClosed"
+        ]
+      },
+      "UpdateKitchenHoursDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayHoursInputDto"
+            }
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
       "UpdateStoreProfileDto": {
         "type": "object",
         "properties": {
@@ -14086,7 +14236,43 @@
             "nullable": true
           },
           "isOpen": {
+            "type": "boolean",
+            "description": "Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos)."
+          },
+          "switchOn": {
+            "type": "boolean",
+            "description": "The owner's own Open/Closed switch, regardless of hours."
+          },
+          "withinHours": {
             "type": "boolean"
+          },
+          "opensAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Today's hours as 24h \"HH:mm\"; null on a closed day."
+          },
+          "closesAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextOpensAt": {
+            "type": "object",
+            "properties": {
+              "daysAhead": {
+                "type": "number"
+              },
+              "dayOfWeek": {
+                "type": "number"
+              },
+              "time": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysAhead",
+              "dayOfWeek",
+              "time"
+            ]
           },
           "noticeText": {
             "type": "string",
@@ -14116,6 +14302,11 @@
           "area",
           "heroImageUrl",
           "isOpen",
+          "switchOn",
+          "withinHours",
+          "opensAt",
+          "closesAt",
+          "nextOpensAt",
           "noticeText",
           "minOrderNaira",
           "maxItemsPerOrder",
@@ -14230,7 +14421,43 @@
             "nullable": true
           },
           "isOpen": {
+            "type": "boolean",
+            "description": "Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos)."
+          },
+          "switchOn": {
+            "type": "boolean",
+            "description": "The owner's own Open/Closed switch, regardless of hours."
+          },
+          "withinHours": {
             "type": "boolean"
+          },
+          "opensAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Today's hours as 24h \"HH:mm\"; null on a closed day."
+          },
+          "closesAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextOpensAt": {
+            "type": "object",
+            "properties": {
+              "daysAhead": {
+                "type": "number"
+              },
+              "dayOfWeek": {
+                "type": "number"
+              },
+              "time": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysAhead",
+              "dayOfWeek",
+              "time"
+            ]
           },
           "noticeText": {
             "type": "string",
@@ -14266,6 +14493,11 @@
           "area",
           "heroImageUrl",
           "isOpen",
+          "switchOn",
+          "withinHours",
+          "opensAt",
+          "closesAt",
+          "nextOpensAt",
           "noticeText",
           "minOrderNaira",
           "maxItemsPerOrder",
@@ -15039,6 +15271,10 @@
           "isSoldOut": {
             "type": "boolean"
           },
+          "isFlagged": {
+            "type": "boolean",
+            "description": "Hidden from customers by an admin flag. Flagged ones are on the Flagged page."
+          },
           "sectionName": {
             "type": "string",
             "nullable": true
@@ -15051,6 +15287,7 @@
           "unit",
           "imageUrl",
           "isSoldOut",
+          "isFlagged",
           "sectionName"
         ]
       },
@@ -20935,79 +21172,6 @@
           }
         }
       },
-      "KitchenHoursResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kitchenId": {
-            "type": "string"
-          },
-          "dayOfWeek": {
-            "type": "number"
-          },
-          "isClosed": {
-            "type": "boolean"
-          },
-          "openTime": {
-            "type": "string",
-            "nullable": true
-          },
-          "closeTime": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "kitchenId",
-          "dayOfWeek",
-          "isClosed",
-          "openTime",
-          "closeTime"
-        ]
-      },
-      "DayHoursInputDto": {
-        "type": "object",
-        "properties": {
-          "dayOfWeek": {
-            "type": "number",
-            "description": "0=Sunday .. 6=Saturday — matches JS Date.getDay().",
-            "minimum": 0,
-            "maximum": 6
-          },
-          "isClosed": {
-            "type": "boolean"
-          },
-          "openTime": {
-            "type": "string"
-          },
-          "closeTime": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "dayOfWeek",
-          "isClosed"
-        ]
-      },
-      "UpdateKitchenHoursDto": {
-        "type": "object",
-        "properties": {
-          "days": {
-            "minItems": 7,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayHoursInputDto"
-            }
-          }
-        },
-        "required": [
-          "days"
-        ]
-      },
       "KitchenPayoutOrderLineDto": {
         "type": "object",
         "properties": {
@@ -22360,7 +22524,43 @@
             "nullable": true
           },
           "isOpen": {
+            "type": "boolean",
+            "description": "Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos)."
+          },
+          "switchOn": {
+            "type": "boolean",
+            "description": "The owner's own Open/Closed switch, regardless of hours."
+          },
+          "withinHours": {
             "type": "boolean"
+          },
+          "opensAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Today's hours as 24h \"HH:mm\"; null on a closed day."
+          },
+          "closesAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextOpensAt": {
+            "type": "object",
+            "properties": {
+              "daysAhead": {
+                "type": "number"
+              },
+              "dayOfWeek": {
+                "type": "number"
+              },
+              "time": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysAhead",
+              "dayOfWeek",
+              "time"
+            ]
           },
           "noticeText": {
             "type": "string",
@@ -22398,6 +22598,11 @@
           "area",
           "heroImageUrl",
           "isOpen",
+          "switchOn",
+          "withinHours",
+          "opensAt",
+          "closesAt",
+          "nextOpensAt",
           "noticeText",
           "minOrderNaira",
           "maxItemsPerOrder",
