@@ -875,6 +875,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/store-console/store/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The store’s operating hours, one row per day. Returns the preset (isDefault: true) until the store saves its own. */
+        get: operations["StoreConsoleController_getHours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the store’s operating hours — always all 7 days, within 07:00–22:00. OWNER only. */
+        patch: operations["StoreConsoleController_updateHours"];
+        trace?: never;
+    };
     "/v1/store-console/store/appeal": {
         parameters: {
             query?: never;
@@ -4328,6 +4346,24 @@ export interface components {
         ReverseGeocodeResponseDto: {
             address: string;
         };
+        KitchenHoursResponseDto: {
+            dayOfWeek: number;
+            isClosed: boolean;
+            openTime: string | null;
+            closeTime: string | null;
+            /** @description True while the business has not saved its own hours — the preset applies. */
+            isDefault: boolean;
+        };
+        DayHoursInputDto: {
+            /** @description 0=Sunday .. 6=Saturday — matches JS Date.getDay(). */
+            dayOfWeek: number;
+            isClosed: boolean;
+            openTime?: string;
+            closeTime?: string;
+        };
+        UpdateKitchenHoursDto: {
+            days: components["schemas"]["DayHoursInputDto"][];
+        };
         UpdateStoreProfileDto: {
             name?: string;
             /** @description The owner's display name; stored on the Business, shared by its kitchen and store. */
@@ -4616,7 +4652,19 @@ export interface components {
             name: string;
             area: string | null;
             heroImageUrl: string | null;
+            /** @description Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos). */
             isOpen: boolean;
+            /** @description The owner's own Open/Closed switch, regardless of hours. */
+            switchOn: boolean;
+            withinHours: boolean;
+            /** @description Today's hours as 24h "HH:mm"; null on a closed day. */
+            opensAt: string | null;
+            closesAt: string | null;
+            nextOpensAt: {
+                daysAhead: number;
+                dayOfWeek: number;
+                time: string;
+            };
             noticeText: string | null;
             minOrderNaira: number | null;
             maxItemsPerOrder: number | null;
@@ -4652,7 +4700,19 @@ export interface components {
             name: string;
             area: string | null;
             heroImageUrl: string | null;
+            /** @description Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos). */
             isOpen: boolean;
+            /** @description The owner's own Open/Closed switch, regardless of hours. */
+            switchOn: boolean;
+            withinHours: boolean;
+            /** @description Today's hours as 24h "HH:mm"; null on a closed day. */
+            opensAt: string | null;
+            closesAt: string | null;
+            nextOpensAt: {
+                daysAhead: number;
+                dayOfWeek: number;
+                time: string;
+            };
             noticeText: string | null;
             minOrderNaira: number | null;
             maxItemsPerOrder: number | null;
@@ -4878,6 +4938,8 @@ export interface components {
             unit: string | null;
             imageUrl: string | null;
             isSoldOut: boolean;
+            /** @description Hidden from customers by an admin flag. Flagged ones are on the Flagged page. */
+            isFlagged: boolean;
             sectionName: string | null;
         };
         AdminCatalogPageDto: {
@@ -6449,24 +6511,6 @@ export interface components {
             riderBaseFeeNaira?: number;
             isOpen?: boolean;
         };
-        KitchenHoursResponseDto: {
-            id: string;
-            kitchenId: string;
-            dayOfWeek: number;
-            isClosed: boolean;
-            openTime: string | null;
-            closeTime: string | null;
-        };
-        DayHoursInputDto: {
-            /** @description 0=Sunday .. 6=Saturday — matches JS Date.getDay(). */
-            dayOfWeek: number;
-            isClosed: boolean;
-            openTime?: string;
-            closeTime?: string;
-        };
-        UpdateKitchenHoursDto: {
-            days: components["schemas"]["DayHoursInputDto"][];
-        };
         KitchenPayoutOrderLineDto: {
             id: string;
             subtotalNaira: number;
@@ -6871,7 +6915,19 @@ export interface components {
             name: string;
             area: string | null;
             heroImageUrl: string | null;
+            /** @description Effective state: the owner's switch is on AND the store is within its hours (Africa/Lagos). */
             isOpen: boolean;
+            /** @description The owner's own Open/Closed switch, regardless of hours. */
+            switchOn: boolean;
+            withinHours: boolean;
+            /** @description Today's hours as 24h "HH:mm"; null on a closed day. */
+            opensAt: string | null;
+            closesAt: string | null;
+            nextOpensAt: {
+                daysAhead: number;
+                dayOfWeek: number;
+                time: string;
+            };
             noticeText: string | null;
             minOrderNaira: number | null;
             maxItemsPerOrder: number | null;
@@ -8868,6 +8924,76 @@ export interface operations {
             };
             /** @description Missing or invalid partner access token. 409 NO_STORE if the business has no store yet. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StoreConsoleController_getHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenHoursResponseDto"][];
+                };
+            };
+            /** @description Missing or invalid partner access token. 409 NO_STORE if the business has no store yet. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StoreConsoleController_updateHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKitchenHoursDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenHoursResponseDto"][];
+                };
+            };
+            /** @description Times missing, close not after open, or outside 07:00–22:00. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid partner access token. 409 NO_STORE if the business has no store yet. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is STAFF, not OWNER. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
