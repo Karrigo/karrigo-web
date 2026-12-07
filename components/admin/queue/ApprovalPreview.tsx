@@ -17,6 +17,8 @@ type Loaded = {
   lng: number | null;
   items: Schemas["AdminCatalogItemDto"][];
   total: number;
+  /** The dish list failed to load; the images and map still show. */
+  listError: string | null;
 };
 
 /** What ops is about to approve: the storefront image, the owner's photo, the
@@ -40,8 +42,8 @@ export function ApprovalPreview({
     let cancelled = false;
     Promise.all([approvalPreview(kind, id), catalogItems(kind, id, 1, PREVIEW_PAGE_SIZE)]).then(([preview, list]) => {
       if (cancelled) return;
-      if (!preview.ok || !list.ok) {
-        setState({ id, error: (!preview.ok && preview.error) || (!list.ok && list.error) || "Couldn't load the preview." });
+      if (!preview.ok) {
+        setState({ id, error: preview.error || "Couldn't load the preview." });
         return;
       }
       setState({
@@ -50,8 +52,9 @@ export function ApprovalPreview({
         owner: preview.ownerPhotoUrl,
         lat: preview.lat,
         lng: preview.lng,
-        items: list.page.items,
-        total: list.page.total,
+        items: list.ok ? list.page.items : [],
+        total: list.ok ? list.page.total : 0,
+        listError: list.ok ? null : list.error || "Couldn't load the list.",
       });
     });
     return () => {
@@ -96,9 +99,12 @@ export function ApprovalPreview({
 
       <div className="mt-3">
         <span className="text-[12.5px] font-semibold">
-          {noun} ({current.total})
+          {noun}
+          {current.listError ? "" : ` (${current.total})`}
         </span>
-        {current.total === 0 ? (
+        {current.listError ? (
+          <p className="text-danger mt-1.5 text-[12.5px]">{current.listError}</p>
+        ) : current.total === 0 ? (
           <p className="text-text/62 mt-1.5 text-[12.5px]">{kind === "kitchens" ? "No dishes yet" : "No products yet"}</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2.5">
