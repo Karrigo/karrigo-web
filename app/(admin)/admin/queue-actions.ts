@@ -238,3 +238,52 @@ export async function storePhotos(id: string): Promise<
     return { ok: false, error: result.ok ? "" : result.error };
   }
 }
+
+/** What the approval panel previews: the two images and the pin. The signed
+ *  URLs expire, so this is fetched when the panel opens and never kept. */
+export async function approvalPreview(
+  kind: "kitchens" | "stores",
+  id: string,
+): Promise<
+  | {
+      ok: true;
+      heroImageUrl: string | null;
+      ownerPhotoUrl: string | null;
+      lat: number | null;
+      lng: number | null;
+    }
+  | { ok: false; error: string }
+> {
+  try {
+    await requireAdmin();
+    const path = `/admin/${kind}/${encodeURIComponent(id)}`;
+    if (kind === "kitchens") {
+      const k = await api<Schemas["AdminKitchenDetailDto"]>(path, { scope: "admin" });
+      return { ok: true, heroImageUrl: k.heroImageUrl, ownerPhotoUrl: k.ownerPhotoUrl ?? null, lat: k.lat, lng: k.lng };
+    }
+    const st = await api<Schemas["AdminStoreDetailDto"]>(path, { scope: "admin" });
+    return { ok: true, heroImageUrl: st.heroImageUrl, ownerPhotoUrl: st.ownerPhotoUrl, lat: st.lat, lng: st.lng };
+  } catch (error) {
+    const result = fail(error);
+    return { ok: false, error: result.ok ? "" : result.error };
+  }
+}
+
+/** One page of a kitchen's dishes or a store's products, for the preview and
+ *  its "View all" list. Works for a business that is not approved yet. */
+export async function catalogItems(
+  kind: "kitchens" | "stores",
+  id: string,
+  page: number,
+  pageSize: number,
+): Promise<{ ok: true; page: Schemas["AdminCatalogPageDto"] } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    const path = `/admin/${kind}/${encodeURIComponent(id)}/${kind === "kitchens" ? "items" : "products"}`;
+    const result = await api<Schemas["AdminCatalogPageDto"]>(path, { scope: "admin", query: { page, pageSize } });
+    return { ok: true, page: result };
+  } catch (error) {
+    const failed = fail(error);
+    return { ok: false, error: failed.ok ? "" : failed.error };
+  }
+}
