@@ -20,7 +20,7 @@ import { verifiedBlockedReason } from "@/lib/admin/verified";
 import { setVerified } from "@/app/(admin)/admin/moderation-actions";
 import { kitchenDetail, riderDocumentUrl, storePhotos } from "@/app/(admin)/admin/queue-actions";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
-import { KitchenProducts } from "./KitchenProducts";
+import { ProductModeration } from "./ProductModeration";
 
 type Decision = "approve" | "reject" | "suspend" | "payout" | "declineAppeal";
 
@@ -468,7 +468,9 @@ export function QueueDetail({
         </div>
       )}
 
-      {isKitchen && item.status !== "PENDING" && <KitchenProducts kitchenId={item.id} />}
+      {isPartner && item.status !== "PENDING" && (
+        <ProductModeration kind={isKitchen ? "kitchens" : "stores"} id={item.id} />
+      )}
 
       {confirm ? (
         <div className="flex flex-col gap-2.5 px-[22px] py-lg">

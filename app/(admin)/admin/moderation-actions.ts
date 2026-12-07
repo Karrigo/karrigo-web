@@ -80,6 +80,55 @@ export async function kitchenProducts(
   }
 }
 
+/** A store's products that can still be flagged. Read from the admin list (every
+ *  status, not just live stores), a hundred at a time, leaving out ones already
+ *  flagged: those are on the Flagged page, and flagging one again is refused. */
+export async function storeProducts(
+  storeId: string,
+): Promise<{ ok: true; products: KitchenProduct[] } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    const pageSize = 100;
+    const products: KitchenProduct[] = [];
+    let seen = 0;
+    for (let page = 1; ; page++) {
+      const result = await api<Schemas["AdminCatalogPageDto"]>(`/admin/stores/${encodeURIComponent(storeId)}/products`, {
+        scope: "admin",
+        query: { page, pageSize },
+      });
+      for (const item of result.items) {
+        if (item.isFlagged) continue;
+        products.push({
+          id: item.id,
+          name: item.name,
+          section: item.sectionName ?? "",
+          priceKobo: nairaToKobo(item.priceNaira),
+          unit: item.unit ?? "",
+        });
+      }
+      seen += result.items.length;
+      if (seen >= result.total || result.items.length === 0) break;
+    }
+    return { ok: true, products };
+  } catch (error) {
+    const result = fail(error);
+    return { ok: false, error: result.ok ? "" : result.error };
+  }
+}
+
+/** Hides a store product from customers until the flag is cleared; the owner sees the note. */
+export async function flagStoreProduct(id: string, note: string): Promise<ActionResult> {
+  return attempt(async () => {
+    if (!note.trim()) throw new Error("Add a note — the store's owner sees it.");
+    await api(`/admin/store-products/${encodeURIComponent(id)}/flag`, {
+      method: "POST",
+      scope: "admin",
+      body: { note: note.trim() },
+    });
+    return "Product flagged · hidden from customers";
+  });
+}
+
 export async function flagProduct(id: string, note: string): Promise<ActionResult> {
   return attempt(async () => {
     if (!note.trim()) throw new Error("Add a note — the kitchen's owner sees it.");

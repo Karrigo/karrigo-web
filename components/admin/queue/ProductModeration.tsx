@@ -2,28 +2,39 @@
 
 import { useState } from "react";
 
-import { flagProduct, kitchenProducts, type KitchenProduct } from "@/app/(admin)/admin/moderation-actions";
+import {
+  flagProduct,
+  flagStoreProduct,
+  kitchenProducts,
+  storeProducts,
+  type KitchenProduct,
+} from "@/app/(admin)/admin/moderation-actions";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
 import { Eyebrow } from "@/components/admin/ui";
 import { formatKobo } from "@/lib/money";
 
 /**
- * A kitchen's products, so ops can hide one that shouldn't be on sale. Opened
- * on demand: the list comes from the public menu, so it is only fetched when
- * someone asks for it. Flagging needs a note the owner will read.
+ * A kitchen's or store's products, so ops can hide one that shouldn't be on
+ * sale. Opened on demand and fetched fresh each time (Hide throws the list
+ * away). Flagging needs a note the owner will read.
  */
-export function KitchenProducts({ kitchenId }: { kitchenId: string }) {
+export function ProductModeration({ kind, id }: { kind: "kitchens" | "stores"; id: string }) {
   const [state, setState] = useState<
-    { kitchenId: string; products: KitchenProduct[] } | { kitchenId: string; error: string } | "loading" | null
+    { id: string; products: KitchenProduct[] } | { id: string; error: string } | "loading" | null
   >(null);
   const [filter, setFilter] = useState("");
 
-  const current = state && state !== "loading" && state.kitchenId === kitchenId ? state : null;
+  const current = state && state !== "loading" && state.id === id ? state : null;
 
   async function open() {
     setState("loading");
-    const result = await kitchenProducts(kitchenId);
-    setState(result.ok ? { kitchenId, products: result.products } : { kitchenId, error: result.error });
+    const result = await (kind === "kitchens" ? kitchenProducts(id) : storeProducts(id));
+    setState(result.ok ? { id, products: result.products } : { id, error: result.error });
+  }
+
+  function hide() {
+    setState(null);
+    setFilter("");
   }
 
   const products = current && "products" in current ? current.products : [];
@@ -33,7 +44,11 @@ export function KitchenProducts({ kitchenId }: { kitchenId: string }) {
     <div className="border-text/8 flex flex-col gap-2.5 border-b px-[22px] py-lg">
       <div className="flex items-center justify-between gap-3">
         <Eyebrow className="text-[10.5px]">Products on sale</Eyebrow>
-        {!current && (
+        {current ? (
+          <button type="button" onClick={hide} className="text-accent-text text-[12px] font-semibold">
+            Hide products
+          </button>
+        ) : (
           <button
             type="button"
             disabled={state === "loading"}
@@ -81,8 +96,8 @@ export function KitchenProducts({ kitchenId }: { kitchenId: string }) {
                       confirm="Flag product"
                       note={{ placeholder: "Why? (required) · the owner sees this", required: true }}
                       run={async (note) => {
-                        const result = await flagProduct(p.id, note);
-                        if (result.ok) setState({ kitchenId, products: products.filter((x) => x.id !== p.id) });
+                        const result = await (kind === "kitchens" ? flagProduct(p.id, note) : flagStoreProduct(p.id, note));
+                        if (result.ok) setState({ id, products: products.filter((x) => x.id !== p.id) });
                         return result;
                       }}
                     />
