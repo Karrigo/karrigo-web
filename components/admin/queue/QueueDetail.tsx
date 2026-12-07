@@ -16,6 +16,7 @@ import type { AdminRole } from "@/lib/admin/types";
 import { Eyebrow, StatusChip, type Tone } from "@/components/admin/ui";
 import { ApprovalPreview } from "@/components/admin/queue/ApprovalPreview";
 import { VERIFICATION_PHOTOS_REQUIRED, photosNeededText } from "@/lib/kitchen/types";
+import { verifiedBlockedReason } from "@/lib/admin/verified";
 import { setVerified } from "@/app/(admin)/admin/moderation-actions";
 import { kitchenDetail, riderDocumentUrl, storePhotos } from "@/app/(admin)/admin/queue-actions";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
@@ -295,6 +296,8 @@ export function QueueDetail({
         ? `${noun[0].toUpperCase()}${noun.slice(1)} must submit the required details.`
         : null;
   const blocked = !!confirm?.requiresNote && !note.trim();
+  // A business has to be approved before it can be verified; the backend refuses too.
+  const verifyBlocked = isPartner ? verifiedBlockedReason(item, noun as "kitchen" | "store") : null;
 
   return (
     <div
@@ -408,7 +411,10 @@ export function QueueDetail({
             </span>
             {/* Only a super admin sets it. The server action and the backend
                 check this too — hiding the button is the courtesy. */}
-            {role === "SUPER_ADMIN" && (
+            {role === "SUPER_ADMIN" && verifyBlocked && (
+              <span className="text-text/62 text-[12px]">{verifyBlocked}</span>
+            )}
+            {role === "SUPER_ADMIN" && !verifyBlocked && (
               <ConfirmAction
                 key={`${item.id}-${item.verified}`}
                 size="sm"
