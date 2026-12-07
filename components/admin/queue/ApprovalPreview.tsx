@@ -75,12 +75,13 @@ export function ApprovalPreview({
         type="button"
         aria-expanded={photosFor === id}
         onClick={() => setPhotosFor(photosFor === id ? null : id)}
-        className="text-accent-text mt-2 text-[12.5px] font-semibold"
+        className="text-accent-text mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold"
       >
+        <EyeIcon off={photosFor === id} />
         {photosFor === id ? "Hide photos" : "Show storefront and owner photos"}
       </button>
       {photosFor === id && (
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <ImageTile label="Storefront image" url={current.hero} title={title} onOpen={onOpenImage} />
           <ImageTile label="Owner's photo" url={current.owner} title={title} onOpen={onOpenImage} />
         </div>
@@ -138,6 +139,17 @@ export function ApprovalPreview({
 
       {all && <CatalogModal kind={kind} id={id} title={noun} total={current.total} onClose={() => setAll(false)} />}
     </Block>
+  );
+}
+
+/** An eye, or a crossed-out eye when `off` (the photos are showing, click to hide). */
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M4 4l16 16" />}
+    </svg>
   );
 }
 
