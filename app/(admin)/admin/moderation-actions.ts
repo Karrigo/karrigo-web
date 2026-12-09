@@ -45,6 +45,45 @@ export async function setVerified(kind: "kitchens" | "stores", id: string, verif
   }
 }
 
+/* ----------------------------------------------------------- hero image */
+
+const HERO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const HERO_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Replaces a kitchen's or store's storefront image on its owner's behalf.
+ *  Any admin role may do it; the backend checks the type and size again and
+ *  records who changed it. Returns the new public URL so the preview updates
+ *  without a reload. */
+export async function setHeroImage(
+  kind: "kitchens" | "stores",
+  id: string,
+  form: FormData,
+): Promise<{ ok: true; message: string; imageUrl: string } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image first." };
+    if (!HERO_TYPES.includes(file.type)) return { ok: false, error: "Use a JPG, PNG or WebP image." };
+    if (file.size > HERO_MAX_BYTES) return { ok: false, error: "That image is too large (8 MB at most)." };
+    const body = new FormData();
+    body.set("file", file, file.name || "hero.jpg");
+    const updated = await api<{ heroImageUrl: string | null }>(`/admin/${kind}/${encodeURIComponent(id)}/hero-image`, {
+      method: "POST",
+      scope: "admin",
+      body,
+    });
+    revalidatePath("/admin", "layout");
+    return {
+      ok: true,
+      message: kind === "kitchens" ? "Kitchen image updated" : "Store image updated",
+      imageUrl: updated.heroImageUrl ?? "",
+    };
+  } catch (error) {
+    const result = fail(error);
+    return { ok: false, error: result.ok ? "" : result.error };
+  }
+}
+
 /* ------------------------------------------------------- flagged products */
 
 export type KitchenProduct = { id: string; name: string; section: string; priceKobo: number; unit: string };

@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 
+import { setHeroImage } from "@/app/(admin)/admin/moderation-actions";
 import { approvalPreview, catalogItems } from "@/app/(admin)/admin/queue-actions";
 import { CatalogModal } from "@/components/admin/queue/CatalogModal";
 import { CatalogRow } from "@/components/admin/queue/CatalogRow";
 import { Eyebrow } from "@/components/admin/ui";
 import { PREVIEW_PAGE_SIZE, googleMapsUrl, hasPin, osmEmbedUrl } from "@/lib/admin/preview";
 import type { Schemas } from "@/lib/api/types";
+import { shrinkImage } from "@/lib/shrink-image";
 
 type Loaded = {
   id: string;
@@ -39,6 +41,23 @@ export function ApprovalPreview({
   /** Which business's photos are revealed. Hidden until asked for, and again for the next one opened. */
   const [photosFor, setPhotosFor] = useState<string | null>(null);
   const noun = kind === "kitchens" ? "Dishes" : "Products";
+  const [replacing, setReplacing] = useState(false);
+  const [replaceError, setReplaceError] = useState<string | null>(null);
+
+  /** Ops replaces the storefront image for the owner: shrink it here, send it, show the new one. */
+  async function replaceHero(file: File) {
+    setReplacing(true);
+    setReplaceError(null);
+    const form = new FormData();
+    form.set("file", await shrinkImage(file));
+    const result = await setHeroImage(kind, id, form);
+    setReplacing(false);
+    if (!result.ok) {
+      setReplaceError(result.error);
+      return;
+    }
+    setState((prev) => (prev && "hero" in prev && prev.id === id ? { ...prev, hero: result.imageUrl || null } : prev));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +105,29 @@ export function ApprovalPreview({
         <div className="mt-3.5 grid grid-cols-2 gap-2">
           <ImageTile label="Storefront image" url={current.hero} title={title} onOpen={onOpenImage} />
           <ImageTile label="Owner's photo" url={current.owner} title={title} onOpen={onOpenImage} />
+        </div>
+      )}
+      {photosFor === id && (
+        <div className="mt-2 flex flex-col gap-1">
+          <label
+            className={`border-text/12 text-accent-text inline-flex w-fit cursor-pointer items-center rounded-full border px-3 py-1.5 text-[12px] font-semibold ${
+              replacing ? "pointer-events-none opacity-40" : ""
+            }`}
+          >
+            {replacing ? "Uploading…" : "Replace storefront image"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={replacing}
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void replaceHero(file);
+              }}
+            />
+          </label>
+          {replaceError && <p className="text-danger text-[12px]">{replaceError}</p>}
         </div>
       )}
 
