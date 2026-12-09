@@ -15,11 +15,11 @@ mock.module("@/lib/api/client", () => ({
   api: async (path: string, options: { method?: string; body?: unknown; scope?: string }) => {
     calls.push({ path, options });
     if (fail) throw fail;
-    return { heroImageUrl };
+    return { heroImageUrl, imageUrl: heroImageUrl };
   },
 }));
 
-const { setHeroImage } = await import("../../app/(admin)/admin/moderation-actions");
+const { setHeroImage, setItemImage } = await import("../../app/(admin)/admin/moderation-actions");
 
 const formWith = (file: File | string | null) => {
   const form = new FormData();
@@ -68,6 +68,34 @@ describe("setHeroImage", () => {
     fail = new Error("Kitchen not found.");
     const result = await setHeroImage("kitchens", "k1", formWith(image()));
     expect(result).toEqual({ ok: false, error: "Kitchen not found." });
+    expect(revalidated).toHaveLength(0);
+  });
+});
+
+describe("setItemImage", () => {
+  test("a dish photo goes to the kitchen's items route and returns the new URL", async () => {
+    const result = await setItemImage("kitchens", "k 1", "i/2", formWith(image()));
+    expect(result).toEqual({ ok: true, message: "Dish photo updated", imageUrl: "https://img/new.jpg" });
+    expect(calls[0].path).toBe("/admin/kitchens/k%201/items/i%2F2/image");
+    expect(calls[0].options).toMatchObject({ method: "POST", scope: "admin" });
+    expect(revalidated).toEqual(["/admin"]);
+  });
+
+  test("a product photo goes to the store's products route", async () => {
+    await setItemImage("stores", "s1", "p1", formWith(image("image/webp")));
+    expect(calls[0].path).toBe("/admin/stores/s1/products/p1/image");
+  });
+
+  test("a bad file is refused before any request", async () => {
+    const result = await setItemImage("kitchens", "k1", "i1", formWith(image("application/pdf")));
+    expect(result.ok).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("a backend failure (item not in that kitchen) is returned, not thrown", async () => {
+    fail = new Error("Dish not found in this kitchen.");
+    const result = await setItemImage("kitchens", "k1", "i1", formWith(image()));
+    expect(result).toEqual({ ok: false, error: "Dish not found in this kitchen." });
     expect(revalidated).toHaveLength(0);
   });
 });
