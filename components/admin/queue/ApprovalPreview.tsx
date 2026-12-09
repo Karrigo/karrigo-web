@@ -166,7 +166,7 @@ export function ApprovalPreview({
         ) : (
           <ul className="mt-2 flex flex-col gap-2.5">
             {current.items.map((item) => (
-              <CatalogRow key={item.id} item={item} />
+              <CatalogRow key={item.id} kind={kind} ownerId={id} item={item} />
             ))}
           </ul>
         )}

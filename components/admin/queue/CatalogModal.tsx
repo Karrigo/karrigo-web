@@ -73,7 +73,7 @@ export function CatalogModal({
         </div>
         <ul className="flex flex-col gap-2.5 overflow-y-auto">
           {items.map((item) => (
-            <CatalogRow key={item.id} item={item} />
+            <CatalogRow key={item.id} kind={kind} ownerId={id} item={item} />
           ))}
         </ul>
         {error && <p className="text-danger text-[12.5px]">{error}</p>}

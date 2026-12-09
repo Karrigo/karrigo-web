@@ -45,28 +45,33 @@ export async function setVerified(kind: "kitchens" | "stores", id: string, verif
   }
 }
 
-/* ----------------------------------------------------------- hero image */
+/* ------------------------------------------------------------ photos */
 
-const HERO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const HERO_MAX_BYTES = 8 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Reads the one image out of an upload form, or says what is wrong with it.
+ *  The backend checks the type and size again; this just says so kindly. */
+function imageFrom(form: FormData): { ok: true; file: File } | { ok: false; error: string } {
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image first." };
+  if (!IMAGE_TYPES.includes(file.type)) return { ok: false, error: "Use a JPG, PNG or WebP image." };
+  if (file.size > IMAGE_MAX_BYTES) return { ok: false, error: "That image is too large (8 MB at most)." };
+  return { ok: true, file };
+}
+
+type ImageResult = { ok: true; message: string; imageUrl: string } | { ok: false; error: string };
 
 /** Replaces a kitchen's or store's storefront image on its owner's behalf.
- *  Any admin role may do it; the backend checks the type and size again and
- *  records who changed it. Returns the new public URL so the preview updates
- *  without a reload. */
-export async function setHeroImage(
-  kind: "kitchens" | "stores",
-  id: string,
-  form: FormData,
-): Promise<{ ok: true; message: string; imageUrl: string } | { ok: false; error: string }> {
+ *  Any admin role may do it; the backend records who changed it. Returns the
+ *  new public URL so the preview updates without a reload. */
+export async function setHeroImage(kind: "kitchens" | "stores", id: string, form: FormData): Promise<ImageResult> {
   try {
     await requireAdmin();
-    const file = form.get("file");
-    if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image first." };
-    if (!HERO_TYPES.includes(file.type)) return { ok: false, error: "Use a JPG, PNG or WebP image." };
-    if (file.size > HERO_MAX_BYTES) return { ok: false, error: "That image is too large (8 MB at most)." };
+    const image = imageFrom(form);
+    if (!image.ok) return image;
     const body = new FormData();
-    body.set("file", file, file.name || "hero.jpg");
+    body.set("file", image.file, image.file.name || "hero.jpg");
     const updated = await api<{ heroImageUrl: string | null }>(`/admin/${kind}/${encodeURIComponent(id)}/hero-image`, {
       method: "POST",
       scope: "admin",
@@ -78,6 +83,33 @@ export async function setHeroImage(
       message: kind === "kitchens" ? "Kitchen image updated" : "Store image updated",
       imageUrl: updated.heroImageUrl ?? "",
     };
+  } catch (error) {
+    const result = fail(error);
+    return { ok: false, error: result.ok ? "" : result.error };
+  }
+}
+
+/** Replaces one dish's (kitchen) or product's (store) photo on the owner's behalf.
+ *  The backend looks the item up inside that kitchen or store, so a mismatched id fails. */
+export async function setItemImage(
+  kind: "kitchens" | "stores",
+  ownerId: string,
+  itemId: string,
+  form: FormData,
+): Promise<ImageResult> {
+  try {
+    await requireAdmin();
+    const image = imageFrom(form);
+    if (!image.ok) return image;
+    const body = new FormData();
+    body.set("file", image.file, image.file.name || "photo.jpg");
+    const segment = kind === "kitchens" ? "items" : "products";
+    const updated = await api<{ imageUrl: string }>(
+      `/admin/${kind}/${encodeURIComponent(ownerId)}/${segment}/${encodeURIComponent(itemId)}/image`,
+      { method: "POST", scope: "admin", body },
+    );
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: kind === "kitchens" ? "Dish photo updated" : "Product photo updated", imageUrl: updated.imageUrl };
   } catch (error) {
     const result = fail(error);
     return { ok: false, error: result.ok ? "" : result.error };
