@@ -13,7 +13,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 const DESCRIPTION =
-  "Order from kitchens and stores near you in Makurdi. Pay by card, transfer or cash, and follow your rider to your gate.";
+  "Order from kitchens and stores near you in Makurdi. Pay by card or transfer, and follow your order to your gate.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

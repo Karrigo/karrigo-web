@@ -15,6 +15,7 @@ import {
   size,
   shadow,
   motion,
+  breakpoint,
 } from "../theme.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -101,6 +102,9 @@ ${Object.entries(size)
 
 ${Object.entries(radius)
   .map(([k, v]) => `  --radius-${kebab(k)}: ${v}px;`)
+  .join("\n")}
+${Object.entries(breakpoint)
+  .map(([k, v]) => `  --breakpoint-${kebab(k)}: ${v}px;`)
   .join("\n")}
 }
 `;

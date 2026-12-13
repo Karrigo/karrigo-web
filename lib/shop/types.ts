@@ -44,6 +44,10 @@ export type ShopKitchen = {
   landmarkNote: string | null;
   imageUrl: string | null;
   open: boolean;
+  /** Today's closing time and the next opening, 24h "HH:mm". Only stores
+   *  publish their hours. */
+  closesAt?: string | null;
+  opensNext?: { daysAhead: number; time: string } | null;
   /** The kitchen's own words, e.g. "Closed for Sallah". */
   notice: string | null;
   /** The least delivery can cost from here: the kitchen's rider base fee

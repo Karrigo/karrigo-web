@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { Icon } from "@/components/site/icons";
+import { statusLabel } from "@/lib/shop/status";
 import { Screen } from "@/components/ui/Screen";
 import { ButtonLink } from "@/components/ui/Button";
 import { formatOrderCount } from "@/lib/format-order-count";
@@ -24,6 +27,7 @@ export function KitchenMenu({
   browseOnly?: boolean;
 }) {
   const { cart } = useOrderState();
+  const [query, setQuery] = useState("");
   const grocery = menu.side === "GROCERY";
   const inThisKitchen =
     cart?.kitchenSlug === menu.slug && cart.side === menu.side && (cart.vendor ?? "kitchen") === menu.vendor;
@@ -52,59 +56,77 @@ export function KitchenMenu({
     ? Object.keys(cart?.lines ?? {}).filter((id) => !dishes.get(id) || dishes.get(id)!.soldOut)
     : [];
 
-  return (
-    <div className="gap-xl mx-auto flex max-w-[1240px] flex-wrap items-start">
-      <div className="gap-lg flex min-w-0 flex-[2_1_520px] flex-col">
-        <Link
-          href={grocery ? "/stores" : "/kitchens"}
-          className="bg-bg hover:bg-surface-raised rounded-pill text-site-label self-start px-lg py-sm font-bold transition-colors duration-(--duration-fast)"
-        >
-          {grocery ? "← All stores" : "← All kitchens"}
-        </Link>
+  const q = query.trim().toLowerCase();
+  const stocked = menu.sections.filter((s) => s.dishes.length > 0);
+  const found = stocked
+    .map((s) => ({ ...s, dishes: q ? s.dishes.filter((d) => `${d.name} ${d.description}`.toLowerCase().includes(q)) : s.dishes }))
+    .filter((s) => s.dishes.length > 0);
+  const pill = "bg-bg/72 text-text rounded-pill px-md py-sm";
 
-        <Screen mode="dark" className="rounded-panel-md grid overflow-hidden sm:grid-cols-2">
-          <div className="p-xxl md:p-pad-card flex flex-col justify-center">
-            <h1 className="text-panel-small md:text-panel text-cream text-balance">{menu.name}</h1>
-            {menu.verified ? <VerifiedBadge vendor={menu.vendor} className="mt-sm self-start" /> : null}
-            <p className="text-site-body text-cream/62 mt-sm">
-              {menu.cuisine} · {menu.area}
-              {ordersText ? ` · ${ordersText}` : ""}
-            </p>
-            {menu.landmarkNote && <p className="text-site-label text-cream/50 mt-xs">{menu.landmarkNote}</p>}
-            <div className="gap-xs text-site-chip text-cream mt-lg flex flex-wrap">
-              {menu.ratingsCount > 0 && (
-                <span className="bg-text/10 rounded-pill px-md py-xs">
-                  ★ {menu.rating.toFixed(1)} ({menu.ratingsCount})
-                </span>
-              )}
-              <span className="bg-accent/16 text-accent-text rounded-pill px-md py-xs">
-                Delivery from {formatKobo(menu.deliveryFromKobo)}
-              </span>
-              {grocery && menu.minOrderKobo ? (
-                <span className="bg-text/10 rounded-pill px-md py-xs">Min. {formatKobo(menu.minOrderKobo)}</span>
-              ) : null}
-              {grocery && menu.maxItems ? (
-                <span className="bg-text/10 rounded-pill px-md py-xs">Up to {menu.maxItems} items</span>
-              ) : null}
-            </div>
+  return (
+    <div className="gap-lg max-w-page mx-auto flex flex-col">
+      <Link href={grocery ? "/stores" : "/kitchens"} className="text-accent-text text-site-button self-start">
+        {grocery ? "← All stores" : "← All kitchens"}
+      </Link>
+
+      <Screen mode="dark" className="rounded-panel-lg relative flex min-h-[340px] items-end overflow-hidden">
+        {menu.imageUrl && (
+          <Image
+            src={menu.imageUrl}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1400px) 100vw, 1364px"
+            className="object-cover opacity-55"
+          />
+        )}
+        <div className="p-xxl md:p-pad-card gap-md relative flex min-w-0 flex-col items-start">
+          <div className="gap-sm text-site-chip flex flex-wrap items-center font-bold">
+            {menu.verified ? <VerifiedBadge vendor={menu.vendor} /> : null}
+            <span className="bg-bg text-text rounded-pill gap-xs px-md py-sm inline-flex items-center">
+              {!closed && <span aria-hidden className="bg-accent size-[7px] rounded-full" />}
+              {statusLabel(menu)}
+            </span>
           </div>
-          <div className="bg-surface-raised relative grid min-h-[220px] place-items-center">
-            {menu.imageUrl ? (
-              <Image
-                src={menu.imageUrl}
-                alt={`${menu.cuisine} from ${menu.name}`}
-                fill
-                priority
-                sizes="(max-width: 640px) 100vw, 420px"
-                className="object-cover"
-              />
-            ) : (
-              <span aria-hidden className="text-[88px]">
-                {menu.emoji ?? (grocery ? "🛒" : "🍲")}
-              </span>
+          <h1 className="text-hero-small md:text-hero-split text-cream text-balance">{menu.name}</h1>
+          <div className="gap-sm text-site-chip flex flex-wrap font-bold">
+            <span className={pill}>{menu.cuisine} · {menu.area}</span>
+            {menu.ratingsCount > 0 && (
+              <span className={pill}>★ {menu.rating.toFixed(1)} ({menu.ratingsCount})</span>
             )}
+            <span className={pill}>Delivery from {formatKobo(menu.deliveryFromKobo)}</span>
+            {grocery && menu.minOrderKobo ? <span className={pill}>Min. {formatKobo(menu.minOrderKobo)}</span> : null}
+            {grocery && menu.maxItems ? <span className={pill}>Up to {menu.maxItems} items</span> : null}
+            {ordersText ? <span className={pill}>{ordersText}</span> : null}
           </div>
-        </Screen>
+          {menu.landmarkNote && <p className="text-site-label text-text/75">{menu.landmarkNote}</p>}
+        </div>
+      </Screen>
+
+      <div className="gap-xl flex flex-wrap items-start">
+      <div className="gap-md flex min-w-0 flex-[999_1_520px] flex-col">
+        {stocked.length > 0 && (
+          <div className="gap-md flex flex-wrap items-center justify-between">
+            <nav aria-label="Menu sections" className="no-scrollbar gap-sm flex max-w-full overflow-x-auto">
+              {stocked.map((s) => (
+                <a key={s.id} href={`#section-${s.id}`} className="bg-bg rounded-pill text-nav-link px-lg py-sm shrink-0 font-bold">
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+            <label className="bg-bg rounded-pill gap-sm px-lg flex flex-[0_1_280px] items-center">
+              <Icon name="search" className="text-text-secondary" />
+              <span className="sr-only">Search this {grocery ? "store" : "menu"}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={grocery ? "Search this store" : "Search this menu"}
+                className="text-site-body placeholder:text-text-secondary py-sm min-w-0 flex-1 bg-transparent outline-none"
+              />
+            </label>
+          </div>
+        )}
 
         {closed && (
           <p className="bg-danger-bg text-danger-text rounded-panel-xs text-site-label px-lg py-md font-semibold">
@@ -117,29 +139,26 @@ export function KitchenMenu({
           </p>
         )}
 
-        {menu.sections.every((s) => s.dishes.length === 0) ? (
+        {stocked.length === 0 ? (
           <p className="bg-bg rounded-panel-sm text-site-body text-text-secondary p-xxl text-center font-semibold">
             {menu.name} hasn&rsquo;t put any {grocery ? "products" : "dishes"} on yet.
           </p>
+        ) : found.length === 0 ? (
+          <p role="status" className="bg-bg rounded-panel-sm text-site-body text-text-secondary p-xxl text-center font-semibold">
+            Nothing at {menu.name} matches “{query.trim()}”.
+          </p>
         ) : (
-          menu.sections
-            .filter((s) => s.dishes.length > 0)
-            .map((section) => (
-              <section key={section.id} className="bg-bg rounded-panel-sm px-lg py-sm md:px-xl">
-                <h2 className="text-h1 pt-lg font-extrabold">{section.label}</h2>
+          found.map((section) => (
+              <section key={section.id} id={`section-${section.id}`} className="gap-sm mt-md flex scroll-mt-[100px] flex-col">
+                <h2 className="text-stat">{section.label}</h2>
                 {section.note && <p className="text-site-label text-text-secondary mt-xs">{section.note}</p>}
                 {section.dishes.map((dish) => {
                   const qty = inThisKitchen ? (cart?.lines[dish.id] ?? 0) : 0;
                   return (
                     <div
                       key={dish.id}
-                      className="border-surface-raised gap-lg flex items-center border-b px-xs py-lg last:border-b-0"
+                      className="bg-bg rounded-header gap-lg p-lg flex items-center"
                     >
-                      {dish.imageUrl && (
-                        <div className={cn("relative size-[72px] shrink-0 overflow-hidden rounded-field", dish.soldOut && "opacity-50")}>
-                          <Image src={dish.imageUrl} alt="" fill sizes="72px" className="object-cover" />
-                        </div>
-                      )}
                       <div className={cn("min-w-0 flex-1", dish.soldOut && "opacity-50")}>
                         <div className="text-site-question">{dish.name}</div>
                         <DishRating avg={dish.ratingAvg} count={dish.ratingsCount} />
@@ -156,12 +175,18 @@ export function KitchenMenu({
                         {dish.description && (
                           <div className="text-site-label text-text-secondary mt-xs">{dish.description}</div>
                         )}
-                        <div className="text-site-body mt-sm font-bold">{formatKobo(dish.priceKobo)}</div>
+                        <div className="text-site-body text-accent-text mt-sm font-extrabold">{formatKobo(dish.priceKobo)}</div>
                       </div>
+
+                      {dish.imageUrl && (
+                        <div className={cn("relative size-[72px] sm:size-[92px] shrink-0 overflow-hidden rounded-chip", dish.soldOut && "opacity-50")}>
+                          <Image src={dish.imageUrl} alt="" fill sizes="92px" className="object-cover" />
+                        </div>
+                      )}
 
                       {dish.soldOut ? (
                         <span className="text-site-label text-text-secondary max-w-[16ch] text-right font-semibold">
-                          {menu.name} has run out of this today
+                          Sold out today
                         </span>
                       ) : closed || browseOnly ? null : qty === 0 ? (
                         <button
@@ -187,7 +212,7 @@ export function KitchenMenu({
         )}
       </div>
 
-      <aside className="bg-bg rounded-panel-sm p-xl sticky top-[96px] min-w-0 flex-[1_1_300px]">
+      <aside className="bg-bg rounded-panel-sm p-xxl min-w-0 flex-[1_1_340px] lg:sticky lg:top-[100px]">
         <h2 className="text-h1 font-extrabold">{browseOnly ? "Customer view" : "Your order"}</h2>
 
         {browseOnly ? (
@@ -226,10 +251,20 @@ export function KitchenMenu({
                 </div>
               ))}
             </div>
-            <div className="border-surface-raised text-site-body mt-lg flex justify-between border-t pt-md font-bold">
-              <span>Subtotal</span>
-              <span>{formatKobo(subtotalKobo)}</span>
-            </div>
+            <dl className="border-border text-site-body mt-lg gap-sm pt-md flex flex-col border-t">
+              <div className="flex justify-between">
+                <dt>Items</dt>
+                <dd>{formatKobo(subtotalKobo)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>Delivery from</dt>
+                <dd>{formatKobo(menu.deliveryFromKobo)}</dd>
+              </div>
+              <div className="flex justify-between font-extrabold">
+                <dt>Total from</dt>
+                <dd>{formatKobo(subtotalKobo + menu.deliveryFromKobo)}</dd>
+              </div>
+            </dl>
             {issue && (
               <p className="bg-danger-bg text-danger-text rounded-field text-site-label mt-md px-md py-sm font-semibold">
                 {issue.kind === "BELOW_MINIMUM"
@@ -237,12 +272,21 @@ export function KitchenMenu({
                   : issue.message}
               </p>
             )}
-            <ButtonLink href="/checkout" variant="dark" size="site" full className="mt-lg">
+            <ButtonLink href="/checkout" variant="accent" size="site" full className="mt-lg">
               Go to checkout
             </ButtonLink>
+            <p className="text-site-label text-text-secondary mt-md text-center">
+              Delivery depends on distance. You see the exact fee before you pay, by card or transfer.
+            </p>
           </>
         )}
+        {!browseOnly && (
+          <p className="bg-surface-raised rounded-field text-site-label text-text-secondary p-md mt-lg">
+            Your cart holds one kitchen or store at a time. Adding from another starts a new cart.
+          </p>
+        )}
       </aside>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_CONFIG } from "@/lib/site-config";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -142,7 +143,7 @@ export function KitchenSetup({
         title="Where should we pay you?"
         done={!!kitchen.bankAccountName}
         summary={`${kitchen.bankAccountName} · account ending ${kitchen.bankAccountLast4}`}
-        hint="Karrigo keeps 15% of what you sell. The rest is paid to this account."
+        hint={`Karrigo keeps ${SITE_CONFIG.commissionPercent.kitchen}% of what you sell. The rest is paid to this account.`}
       >
         <BankForm banks={banks} save={saveKitchenBank} />
       </Step>

@@ -56,6 +56,8 @@ function store(s: Schemas["StorePublicResponseDto"] & { verified?: boolean; comp
     landmarkNote: null,
     imageUrl: s.heroImageUrl ?? null,
     open: s.isOpen,
+    closesAt: s.closesAt ?? null,
+    opensNext: s.nextOpensAt ?? null,
     notice: s.noticeText ?? null,
     deliveryFromKobo: nairaToKobo(DEFAULT_RIDER_BASE_FEE_NAIRA),
     rating: 0,

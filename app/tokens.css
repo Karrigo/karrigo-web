@@ -49,6 +49,9 @@
   --bezel: #0A0B09;
   --illustration-skin: #ED9DA0;
   --scrim: rgba(14,15,13,0.45);
+  --tint-warm: #F6D9CB;
+  --tint-cool: #D6E7F2;
+  --tint-sun: #F4EBC6;
   --body-weight: 400;
   --card-shadow: 0px 4px 12px rgba(10,11,9,0.08);
 }
@@ -85,6 +88,9 @@
   --bezel: #171815;
   --illustration-skin: #ED9DA0;
   --scrim: rgba(14,15,13,0.62);
+  --tint-warm: #F6D9CB;
+  --tint-cool: #D6E7F2;
+  --tint-sun: #F4EBC6;
   --body-weight: 300;
   --card-shadow: none;
 }
@@ -137,6 +143,9 @@
   --color-bezel: var(--bezel);
   --color-illustration-skin: var(--illustration-skin);
   --color-scrim: var(--scrim);
+  --color-tint-warm: var(--tint-warm);
+  --color-tint-cool: var(--tint-cool);
+  --color-tint-sun: var(--tint-sun);
 
   --font-weight-body: var(--body-weight);
   --shadow-card: var(--card-shadow);
@@ -256,6 +265,11 @@
   --text-big-number-small--letter-spacing: -11px;
   --text-big-number-small--font-weight: 800;
 
+  --text-hero-split: 68px;
+  --text-hero-split--line-height: 68px;
+  --text-hero-split--letter-spacing: -3.1px;
+  --text-hero-split--font-weight: 800;
+
   --text-lede: 18.5px;
   --text-lede--line-height: 29px;
   --text-lede--letter-spacing: 0px;
@@ -352,6 +366,10 @@
   --spacing-back-button: 29px;
   --spacing-feature-icon: 64px;
   --spacing-logo: 30px;
+  --spacing-page: 1400px;
+  --spacing-phone-tall: 540px;
+  --spacing-phone-short: 470px;
+  --spacing-phone-disc: 460px;
 
   --radius-field: 15px;
   --radius-card: 15px;
@@ -369,4 +387,5 @@
   --radius-panel-sm: 30px;
   --radius-panel-md: 36px;
   --radius-panel-lg: 44px;
+  --breakpoint-nav: 821px;
 }

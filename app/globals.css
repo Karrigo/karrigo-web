@@ -38,6 +38,15 @@ body {
    pressed gets the hand, on every surface; a disabled control keeps the arrow
    so it does not promise something it will not do. */
 @layer base {
+  /* Form controls default to a fixed intrinsic width. Inside a grid or flex
+     row that becomes the column's minimum and can push a card off a phone. */
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [role="switch"]:not(:disabled),
@@ -444,5 +453,13 @@ html[data-reveal] [data-aos="rise"].aos-animate {
   .faq-item::details-content,
   .faq-item[open]::details-content {
     transition: none;
+  }
+}
+
+/* Sideways-scrolling rows of chips and cards, without the scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -113,7 +113,7 @@ export default function ContactPage() {
 
         <p className="text-site-label text-text-secondary mt-lg max-w-[56ch]">
           Paid by card or transfer and the order never came? Say so in your complaint and we will
-          check the payment. Cash orders are settled with the rider on delivery.
+          check the payment.
         </p>
       </section>
 

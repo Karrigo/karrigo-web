@@ -1,5 +1,7 @@
 import { NewOrderToasts } from "@/components/order/NewOrderToasts";
 import { OrderNav } from "@/components/order/OrderNav";
+import { ShowOn } from "@/components/site/ShowOn";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { PathSwitch } from "@/components/ui/PathSwitch";
 import { Toast } from "@/components/order/Toast";
 import { APPLICATION, CONSOLE, getKitchen } from "@/lib/kitchen/data";
@@ -61,16 +63,11 @@ export default async function OrderLayout({ children }: LayoutProps<"/">) {
       />
       <main className="px-screen-x pt-lg pb-section-sm">
         <PathSwitch label="Accounts" options={accounts} />
-        {/* Food and groceries are two lists, one tap apart. */}
-        <PathSwitch
-          label="Browse"
-          options={[
-            { label: "Kitchens", href: "/kitchens", prefix: "/kitchens" },
-            { label: "Stores", href: "/stores", prefix: "/stores" },
-          ]}
-        />
         {children}
       </main>
+      <ShowOn prefixes={["/kitchens", "/stores", "/k"]}>
+        <SiteFooter />
+      </ShowOn>
       <Toast />
       <NewOrderToasts kitchen={kitchenSession !== null} store={storeSession !== null} />
     </div>

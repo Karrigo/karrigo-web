@@ -1,62 +1,86 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ButtonLink } from "@/components/ui/Button";
-import { FaqList } from "@/components/site/FaqList";
-import { PageBody, PageIntro } from "@/components/site/PageIntro";
+import { AreaRequest } from "@/components/site/AreaRequest";
+import { HelpCenter } from "@/components/site/HelpCenter";
+import { Icon } from "@/components/site/icons";
+import { Screen } from "@/components/ui/Screen";
+import { CONTACT, supportLink } from "@/lib/contact";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { CUSTOMER_FAQS, type Faq } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Help — Karrigo",
-  description: "Answers about ordering, paying, delivery and landmarks.",
+  description: "Orders, payments, refunds and delivery areas, and how to reach a person.",
 };
 
-const TOPICS = [
-  { href: "/orders", title: "Where is my order?", body: "Open your orders and follow the rider." },
-  { href: "#payment", title: "Paying", body: "Card, bank transfer or cash to the rider." },
-  { href: "/areas", title: "Do you reach me?", body: "See every area we deliver to." },
-  { href: "/contact", title: "Talk to a person", body: "Message us and we will sort it out." },
-] as const;
+const { acceptMinutes, reportWithinHours, refundTime, lateOrderPolicy } = SITE_CONFIG;
+
+/** Rows whose policy is not decided yet (lib/site-config.ts) are left out. */
+const REFUNDS: Faq[] = [
+  { q: "Cancel before the kitchen accepts", a: "Cancel from your order page. You haven't paid yet, so there is nothing to refund." },
+  { q: "Kitchen or store rejects your order", a: "You aren't charged." },
+  { q: `No answer within ${acceptMinutes} minutes`, a: "The order is cancelled and you aren't charged." },
+  { q: "Items removed because they're out of stock", a: "You're only charged for what's sent." },
+  {
+    q: "Something missing or wrong on delivery",
+    a: `Message us${reportWithinHours ? ` within ${reportWithinHours} hours` : ""} with your order code and a photo. We refund or credit the item.`,
+  },
+  ...(lateOrderPolicy ? [{ q: "Order very late", a: lateOrderPolicy }] : []),
+  ...(refundTime ? [{ q: "How long refunds take", a: `${refundTime}, back to your card or bank account.` }] : []),
+];
+
+const SHORTCUTS = [
+  { href: "/orders", title: "Where's my order?", body: "Open your orders and follow it." },
+  { href: "#refunds", title: "Payments & refunds", body: "What you're charged, and when you're not." },
+  { href: "/areas", title: "Delivery areas", body: "See every area we deliver to." },
+  { href: "#contact", title: "Talk to a person", body: "A real person in Makurdi replies." },
+];
 
 export default function HelpPage() {
+  const support = supportLink();
+
   return (
-    <PageBody>
-      <PageIntro eyebrow="Help" title="How can we help?">
-        The quick answers are below. If yours is not here, message us and a person will reply.
-      </PageIntro>
-
-      <ul className="gap-lg mt-xxl rise rise-3 grid sm:grid-cols-2 lg:grid-cols-4">
-        {TOPICS.map((topic) => (
-          <li key={topic.title}>
-            <Link
-              href={topic.href}
-              className="bg-bg rounded-panel-sm p-xl block h-full transition-[transform,box-shadow] duration-(--duration-normal) hover:-translate-y-1 hover:shadow-card"
-            >
-              <span className="text-site-title block">{topic.title}</span>
-              <span className="text-site-label text-text-secondary mt-xs block">{topic.body}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="text-section-small md:text-section mt-section-sm mb-xxl md:mt-section">Questions we get a lot</h2>
-      <FaqList />
-
-      <section id="payment" className="bg-bg rounded-panel-sm p-xl md:p-pad-card mt-xxl scroll-mt-xxl">
-        <h2 className="text-site-title">Paying for your order</h2>
-        <p className="text-site-answer text-text-secondary mt-md max-w-[56ch]">
-          You can pay by card or bank transfer when you order, or with cash to the rider when the food
-          reaches you. Card and transfer payments are handled by Paystack, so your card details never
-          touch Karrigo.
-        </p>
-      </section>
-
-      <section className="bg-accent text-on-accent rounded-panel-lg p-xxl md:p-pad-card mt-xxl text-center">
-        <h2 className="text-panel-small md:text-card-title text-balance">Still stuck?</h2>
-        <p className="mt-md mx-auto max-w-[40ch] text-pretty">Tell us what happened and we will fix it.</p>
-        <ButtonLink href="/contact" variant="onAccent" size="site" className="mt-xl">
-          Contact us
-        </ButtonLink>
-      </section>
-    </PageBody>
+    <main className="max-w-page px-screen-x pt-md mx-auto w-full">
+      <HelpCenter refunds={REFUNDS} faqs={CUSTOMER_FAQS} shortcuts={SHORTCUTS}>
+        <Screen mode="dark" className="rounded-panel-sm p-xxl gap-lg scroll-mt-xxl flex flex-col">
+          <h2 id="contact" className="text-panel-small text-cream scroll-mt-pad-panel">
+            Talk to a person
+          </h2>
+          {support && (
+            <a href={support.href} className="bg-accent text-on-accent rounded-pill text-site-button gap-sm py-lg flex items-center justify-center">
+              <Icon name="chat" />
+              {support.label}
+            </a>
+          )}
+          <dl className="text-site-answer text-text/75 gap-sm flex flex-col">
+            {CONTACT.phone && (
+              <div>
+                <dt className="inline">Call: </dt>
+                <dd className="text-text inline font-bold">
+                  <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
+                </dd>
+              </div>
+            )}
+            {CONTACT.email && (
+              <div>
+                <dt className="inline">Email: </dt>
+                <dd className="text-text inline font-bold">{CONTACT.email}</dd>
+              </div>
+            )}
+            {CONTACT.hours && (
+              <div>
+                <dt className="inline">Hours: </dt>
+                <dd className="text-text inline font-bold">{CONTACT.hours}</dd>
+              </div>
+            )}
+          </dl>
+          <Link href="/contact" className="text-accent-text text-site-button underline">
+            Make a complaint
+          </Link>
+          <AreaRequest />
+        </Screen>
+      </HelpCenter>
+    </main>
   );
 }

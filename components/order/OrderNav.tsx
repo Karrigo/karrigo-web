@@ -52,7 +52,7 @@ export function OrderNav({
     >
       <Screen
         mode="dark"
-        className="rounded-pill gap-sm mx-auto flex max-w-[1240px] items-center py-sm pr-sm pl-lg shadow-[0_12px_30px_-14px_rgba(14,15,13,0.55)]"
+        className="rounded-pill gap-sm mx-auto flex max-w-[calc(var(--spacing-page)-2*var(--spacing-screen-x))] items-center py-sm pr-sm pl-lg shadow-[0_12px_30px_-14px_rgba(14,15,13,0.55)]"
       >
         <Logo mode="dark" className="shrink-0" />
 

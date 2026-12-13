@@ -111,6 +111,12 @@ export const dark = {
   illustrationSkin: '#ED9DA0',
 
   scrim:           'rgba(14,15,13,0.62)',
+
+  /* See the note in the light palette. Pack shots are drawn for a pale
+     ground, so these stay pale in both modes. */
+  tintWarm:        '#F6D9CB',
+  tintCool:        '#D6E7F2',
+  tintSun:         '#F4EBC6',
 } as const;
 
 export const light = {
@@ -162,6 +168,11 @@ export const light = {
   illustrationSkin: '#ED9DA0',
 
   scrim:           'rgba(14,15,13,0.45)',
+
+  /* Pale grounds behind grocery pack shots and empty photo spots. */
+  tintWarm:        '#F6D9CB',
+  tintCool:        '#D6E7F2',
+  tintSun:         '#F4EBC6',
 } as const;
 
 /* ------------------------------------------------------------------
@@ -302,6 +313,9 @@ export const marketingType = {
   bigNumber:     { size: 240, lineHeight: 187, letterSpacing: -19, weight: '800' },
   bigNumberSmall:{ size: 140, lineHeight: 109, letterSpacing: -11, weight: '800' },
 
+  /** The hero headline when it shares the row with the device renders. */
+  heroSplit:     { size: 68, lineHeight: 68, letterSpacing: -3.1, weight: '800' },
+
   lede:          { size: 18.5, lineHeight: 29, letterSpacing: 0,  weight: '500' },
   ledeSmall:     { size: 15.5, lineHeight: 24, letterSpacing: 0,  weight: '500' },
   /** Body copy inside a panel or a card. */
@@ -348,7 +362,14 @@ export const radius = { field:15, card:15, sheet:20, header:24, otp:13, pill:999
                          *  rounding. Distinct from `card` (15px), which is
                          *  for dense in-page cards like kitchen tiles. */
                         panelXs:22, panelSm:30, panelMd:36, panelLg:44 } as const;
-export const size   = { buttonHeight:46, fieldHeight:46, backButton:29, featureIcon:64, logo:30 } as const;
+export const size   = { buttonHeight:46, fieldHeight:46, backButton:29, featureIcon:64, logo:30,
+                        /** The website's widest content column. */
+                        page:1400,
+                        /** The hero and app-download device renders. */
+                        phoneTall:540, phoneShort:470, phoneDisc:460 } as const;
+
+/** Below this the site's nav links hide behind a Menu button. */
+export const breakpoint = { nav: 821 } as const;
 
 /** Shadows only exist in light mode. Dark uses surface steps for depth. */
 export const shadow = {
@@ -371,4 +392,4 @@ export const motion = {
   bounce: 2400,
 } as const;
 
-export default { dark, light, forest, rules, modeByScreen, font, type, space, radius, size, shadow, motion };
+export default { dark, light, forest, rules, modeByScreen, font, type, space, radius, size, shadow, motion, breakpoint };

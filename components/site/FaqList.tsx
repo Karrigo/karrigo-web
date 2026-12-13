@@ -1,27 +1,21 @@
-import { faqs } from "@/lib/fixtures";
+import { CUSTOMER_FAQS, type Faq } from "@/lib/site-content";
 
-/** Native <details> — accordion behaviour with no client JavaScript. */
-export function FaqList() {
+/** Native <details>: an accordion with no client JavaScript. */
+export function FaqList({ items = CUSTOMER_FAQS }: { items?: Faq[] }) {
   return (
     <div className="gap-sm flex flex-col">
-      {faqs.map((faq) => (
-        <details
-          key={faq.q}
-          className="faq-item group bg-bg rounded-panel-xs px-xl py-xs"
-        >
-          <summary className="text-site-question gap-md flex cursor-pointer list-none items-center justify-between py-lg">
+      {items.map((faq) => (
+        <details key={faq.q} className="faq-item group bg-bg rounded-panel-xs px-xl py-xs">
+          <summary className="text-site-question gap-md py-lg flex list-none items-center justify-between">
             {faq.q}
-            {/* One glyph, not two: the plus rotates into a cross when open. */}
             <span
               aria-hidden
-              className="bg-surface text-accent-text text-site-question grid size-[26px] flex-none place-items-center rounded-full leading-none transition-transform duration-(--duration-normal) group-open:rotate-45"
+              className="bg-surface-raised grid size-[28px] flex-none place-items-center rounded-full leading-none transition-transform duration-(--duration-normal) group-open:rotate-45"
             >
               +
             </span>
           </summary>
-          <p className="text-site-answer text-text-secondary mb-lg max-w-[52ch]">
-            {faq.a}
-          </p>
+          <p className="text-site-answer text-text-secondary mb-lg max-w-[60ch]">{faq.a}</p>
         </details>
       ))}
     </div>

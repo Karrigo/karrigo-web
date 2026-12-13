@@ -1,332 +1,285 @@
-import Link from "next/link";
 import Image from "next/image";
-import { SiteNav } from "@/components/site/SiteNav";
-import { SiteFooter } from "@/components/site/SiteFooter";
-import { AddressForm } from "@/components/site/AddressForm";
-import { HeroTabs } from "@/components/site/HeroTabs";
-import { StoreCard } from "@/components/site/StoreCard";
-import { StoreButtons } from "@/components/site/StoreButtons";
-import { KitchenCard } from "@/components/site/KitchenCard";
-import { KitchenRail } from "@/components/site/KitchenRail";
-import { HeroPhones } from "@/components/site/HeroPhones";
-import { StepsGrid } from "@/components/site/StepsGrid";
-import { FaqList } from "@/components/site/FaqList";
-import { ScrollReveal } from "@/components/site/ScrollReveal";
-import { UsersPanel } from "@/components/site/UsersPanel";
-import { AreasPanel } from "@/components/site/AreasPanel";
-import { AppPreviewPhone } from "@/components/site/AppPreviewPhone";
-import { Eyebrow } from "@/components/site/Eyebrow";
-import { Screen } from "@/components/ui/Screen";
-import { ButtonLink } from "@/components/ui/Button";
-import { kitchens, stores, heroStats } from "@/lib/fixtures";
-import { getPublicStats } from "@/lib/shop/public-stats";
+import Link from "next/link";
+import { Suspense } from "react";
 
-export default async function HomePage() {
-  const shownKitchens = kitchens.slice(0, 4);
-  const shownStores = stores.slice(0, 4);
-  const publicStats = await getPublicStats();
+import { AreasPanel } from "@/components/site/AreasPanel";
+import { Eyebrow } from "@/components/site/Eyebrow";
+import { FaqList } from "@/components/site/FaqList";
+import { FoodRail } from "@/components/site/FoodRail";
+import { HeroSearch } from "@/components/site/HeroSearch";
+import { KarrigoPicks, OpenNearYou, PlacesSkeleton } from "@/components/site/HomePlaces";
+import { Icon, ShieldIcon } from "@/components/site/icons";
+import { ScrollReveal } from "@/components/site/ScrollReveal";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNav } from "@/components/site/SiteNav";
+import { ButtonLink } from "@/components/ui/Button";
+import { Screen } from "@/components/ui/Screen";
+import { cn } from "@/lib/cn";
+import { supportLink } from "@/lib/contact";
+import { SITE_CONFIG } from "@/lib/site-config";
+
+const section = "max-w-page px-screen-x mx-auto w-full pt-section-sm md:pt-section";
+const heading = "text-section-small md:text-section text-balance";
+
+const STEPS = [
+  { title: "Tell us where you are", body: "Type your area or a landmark everyone knows." },
+  { title: "Pick a kitchen or a store", body: "Hot meals, or your provisions. Rice, oil, Indomie and more." },
+  { title: "Pay by card or transfer", body: "Once your order is accepted, pay securely with Paystack. You see the delivery fee first." },
+  { title: "Follow it to your door", body: "Watch your order's progress and call your rider if you need to." },
+];
+
+const REASONS = [
+  { title: "Verified kitchens", body: "Our team checks a kitchen before it gets the Verified badge. Look for the shield.", icon: "shield" },
+  { title: "Landmarks work", body: "No street address? Tell us the gate, the church or the junction.", icon: "pin" },
+  { title: "Pay only for what's sent", body: "If a store is out of something, they remove it before accepting. You're only charged for the rest.", icon: "bag" },
+  { title: "A real person answers", body: "Something wrong with an order? Message us and a person in Makurdi replies.", icon: "chat" },
+] as const;
+
+export default function HomePage() {
+  const { commissionPercent, playStoreUrl, appStoreUrl } = SITE_CONFIG;
+  const support = supportLink();
 
   return (
-    // grow so the ground colour fills the viewport on short pages — the body
-    // behind it is the app's white, not the site's.
-    <div className="bg-surface grow">
-      <SiteNav mode="dark" />
+    // grow so the ground colour fills the viewport on short pages.
+    <div className="bg-surface flex grow flex-col">
+      <SiteNav />
       <ScrollReveal />
 
-      {/* Hero — an inset dark panel, not an edge-to-edge screen, so it reads
-          as a card sitting on the page rather than framing it. */}
-      <section className="px-screen-x">
-        <Screen
-          mode="dark"
-          className="rounded-panel-lg relative mx-auto mt-lg max-w-[1240px] overflow-hidden"
-        >
-          <div
-            aria-hidden
-            className="border-accent/22 pointer-events-none absolute top-[-170px] left-[-110px] size-[520px] rounded-full border-[1.5px]"
-          />
-          <div
-            aria-hidden
-            className="border-accent/13 pointer-events-none absolute top-[-90px] left-[-30px] size-[380px] rounded-full border-[1.5px]"
-          />
-          <div
-            aria-hidden
-            className="border-accent-warm/20 pointer-events-none absolute right-[-120px] bottom-[-200px] size-[560px] rounded-full border-[1.5px]"
-          />
-          <div
-            aria-hidden
-            className="border-text/8 pointer-events-none absolute right-[-40px] bottom-[-120px] size-[400px] rounded-full border-[1.5px]"
-          />
+      <section className="max-w-page px-screen-x pt-md mx-auto w-full">
+        <Screen mode="dark" className="rounded-panel-lg p-xxl md:p-pad-hero gap-xxl relative grid grid-cols-1 items-center overflow-hidden lg:grid-cols-2">
+          <div className="gap-xl relative z-10 flex min-w-0 flex-col">
+            <Eyebrow tone="onDark">Now delivering in Makurdi</Eyebrow>
+            <h1 className="text-hero-small md:text-hero-split text-cream rise">
+              <span className="sm:whitespace-nowrap">
+                Food, gro<span className="text-accent-warm">cer</span>ies,
+              </span>
+              <span className="text-accent-text block">
+                at your
+                <br />
+                doorstep.
+              </span>
+            </h1>
+            <p className="text-lede-small md:text-lede text-text/75 rise rise-1 max-w-[42ch]">
+              Order from the kitchens and stores near you. A Karrigo rider brings it over, wherever your landmark is.
+            </p>
+            <HeroSearch />
+            <ul className="gap-sm text-site-chip flex flex-wrap">
+              {["Verified kitchens", "Live order tracking", "Card or transfer"].map((label, i) => (
+                <li key={label} className="bg-text/8 border-text/12 rounded-pill gap-xs px-md py-sm inline-flex items-center border font-bold">
+                  {i === 0 && <ShieldIcon className="size-[16px]" />}
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <div className="gap-xxl relative grid items-center px-xl pt-xxl md:px-pad-hero-x md:pt-pad-hero xl:grid-cols-2">
-            <div className="min-w-0">
-              <h1 className="text-hero-small md:text-hero xl:text-[70px] xl:leading-[68px] xl:tracking-[-0.045em] text-cream rise text-balance">
-                Food, groceries, <span className="text-accent-text">at your doorstep.</span>
-              </h1>
-
-              <p className="text-lede-small md:text-lede text-cream/66 rise rise-1 mt-xl max-w-[34ch] text-pretty">
-                Order from the kitchens and stores near you. A Karrigo rider
-                brings it over, wherever your landmark is.
-              </p>
-
-              <AddressForm className="rise rise-2 mt-xxl max-w-[440px] xl:max-w-[520px]" />
-
-              <HeroTabs className="rise rise-3 mt-lg" />
-
-              <dl className="rise rise-4 gap-sm mt-xxl flex flex-wrap pb-xxl">
-                {heroStats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="bg-text/7 border-text/10 rounded-chip border px-lg py-md"
-                  >
-                    <dt className="text-stat text-accent-text">{stat.value}</dt>
-                    <dd className="text-stat-label text-cream/55 mt-[5px]">
-                      {stat.label}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            {/* The devices only work beside the copy. Stacked under it they
-                are a shrunken afterthought, so below the two-column width
-                they go entirely rather than getting smaller. */}
-            <div className="hidden min-w-0 justify-center self-end pb-xxl xl:flex">
-              <HeroPhones />
-            </div>
+          <div className="relative h-[360px] min-w-0 sm:h-[560px]">
+            <div aria-hidden className="bg-accent absolute top-1/2 left-1/2 aspect-square h-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+            <Image
+              src="/web/phone-groceries.webp"
+              alt="The Karrigo app's groceries screen"
+              width={477}
+              height={940}
+              priority
+              sizes="(max-width: 640px) 160px, 240px"
+              className="absolute top-[12%] left-[6%] h-[84%] w-auto"
+            />
+            <Image
+              src="/web/phone-food.webp"
+              alt="The Karrigo app's home screen with Food and Groceries tabs"
+              width={542}
+              height={1080}
+              priority
+              sizes="(max-width: 640px) 180px, 280px"
+              className="absolute top-[2%] right-[8%] h-[96%] w-auto"
+            />
           </div>
         </Screen>
       </section>
 
-      {/* Real kitchens, scrolling past — the marketing page's
-          own appetiser. */}
-      <div className="pt-xxl md:pt-gap-wide">
-        <KitchenRail />
-      </div>
+      <FoodRail />
 
-      <section className="px-screen-x mx-auto w-full max-w-[1240px] pt-section-sm md:pt-section">
-        <div className="gap-lg mb-xxl flex flex-wrap items-end justify-between">
+      <section className={cn(section, "gap-xl flex flex-col")}>
+        <div className="gap-lg flex flex-wrap items-end justify-between">
           <div>
-            <Eyebrow className="rise">Open right now</Eyebrow>
-            <h2 className="text-section-small md:text-section rise rise-1 mt-md">
-              Open near you
-            </h2>
+            <Eyebrow>Karrigo Picks</Eyebrow>
+            <h2 className={cn(heading, "mt-md")}>Verified kitchens in Makurdi</h2>
           </div>
-          <ButtonLink
-            href="/kitchens"
-            variant="dark"
-            size="site"
-            className="rise rise-1"
-          >
-            See what&rsquo;s near me
+          <ButtonLink href="/kitchens" variant="dark" size="site">
+            See all kitchens <Icon name="arrow" />
           </ButtonLink>
         </div>
+        <Suspense fallback={<PlacesSkeleton />}>
+          <KarrigoPicks />
+        </Suspense>
+      </section>
 
-        <div className="text-site-title rise rise-1 mb-lg">Kitchens open now</div>
-        <div data-aos="rise" className="gap-xl grid sm:grid-cols-2 lg:grid-cols-4">
-          {shownKitchens.map((kitchen) => (
-            <KitchenCard key={kitchen.slug} kitchen={kitchen} />
+      <section className={section}>
+        <Suspense fallback={<PlacesSkeleton />}>
+          <OpenNearYou />
+        </Suspense>
+      </section>
+
+      <section data-aos="rise" className={section}>
+        <h2 className={cn(heading, "mb-xl")}>Four steps to your gate</h2>
+        <ol className="gap-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step, i) => (
+            <li
+              key={step.title}
+              data-theme={i === 1 ? "dark" : undefined}
+              className="bg-bg text-text rounded-panel-sm p-xxl gap-md flex min-h-[190px] flex-col"
+            >
+              <span className="bg-accent text-on-accent grid size-9 place-items-center rounded-full font-extrabold">{i + 1}</span>
+              <span className="text-site-title mt-sm font-extrabold">{step.title}</span>
+              <span className="text-site-answer text-text-secondary">{step.body}</span>
+            </li>
           ))}
-        </div>
+        </ol>
+      </section>
 
-        <div className="text-site-title rise rise-2 mt-xxl mb-lg">Stores open now</div>
-        <div data-aos="rise" className="gap-xl grid sm:grid-cols-2 lg:grid-cols-4">
-          {shownStores.map((store) => (
-            <StoreCard key={store.slug} store={store} />
+      <section data-aos="rise" className={section}>
+        <h2 className={cn(heading, "mb-xl")}>Why Makurdi orders on Karrigo</h2>
+        <ul className="gap-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {REASONS.map((reason) => (
+            <li key={reason.title} className="bg-bg rounded-panel-sm p-xxl gap-md flex flex-col">
+              <span className="bg-accent/22 text-accent-text rounded-chip grid size-[54px] place-items-center">
+                {reason.icon === "shield" ? <ShieldIcon className="size-[30px]" /> : <Icon name={reason.icon} className="size-[28px]" />}
+              </span>
+              <span className="text-site-title mt-xs font-extrabold">{reason.title}</span>
+              <span className="text-site-answer text-text-secondary">{reason.body}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* Four steps — one card reads as current at a time, on a loop. */}
-      <section data-aos="rise" className="px-screen-x mx-auto w-full max-w-[1240px] pt-section-sm md:pt-section">
-        <h2 className="text-section-small md:text-section mb-xxl max-w-[16ch] text-balance">
-          Four steps, no app needed
-        </h2>
-        <StepsGrid />
-      </section>
-
-      {/* Growth — users and downloads, counting up from zero. */}
-      <section data-aos="rise" className="px-screen-x pt-section-sm md:pt-section">
-        <UsersPanel users={publicStats?.users} downloads={publicStats?.downloads} />
-      </section>
-
-      {/* Coverage — the question people arrive with, answered in one number. */}
-      <section data-aos="rise" className="px-screen-x pt-section-sm md:pt-section">
+      <section id="areas" className={cn(section, "scroll-mt-xxl")}>
         <AreasPanel />
       </section>
 
-      {/* Riders and restaurants — two offer cards, side by side, so neither
-          audience reads as an afterthought to the other. */}
-      <section
-        data-aos="rise"
-        id="riders"
-        className="px-screen-x mx-auto w-full max-w-[1240px] pt-section-sm md:pt-section"
-      >
-        <div className="gap-xl grid sm:grid-cols-2 lg:grid-cols-3">
-          <div className="bg-accent text-on-accent rounded-panel-md p-xxl md:p-pad-card flex flex-col">
-            {/* The slot is white on both cards, whatever the card is. Left to
-                the surrounding palette it would go near-black on the dark one,
-                and the photograph would sit on it with no margin. */}
-            <div
-              data-theme="light"
-              className="bg-bg rounded-slot relative h-[200px] overflow-hidden md:h-[248px]"
-            >
-              <Image
-                src="/images/v4-bike.jpg"
-                alt="A delivery scooter carrying a box"
-                fill
-                sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-contain"
-              />
-            </div>
-            <h2 className="text-card-title-small md:text-card-title mt-xxl">
-              Earn on your own hours
-            </h2>
-            <p className="text-site-body text-on-accent/72 mt-md text-pretty">
-              If you know your area&rsquo;s roads, you already have the hard
-              part. Paid per trip, every Friday, and you keep 100% of your tips.
-            </p>
-            <div className="mt-auto pt-xxl">
-              <ButtonLink href="/partners/rider" variant="dark" size="site">
-                Apply to ride
-              </ButtonLink>
-            </div>
+      <section data-aos="rise" className={cn(section, "gap-lg grid grid-cols-1 lg:grid-cols-3")}>
+        <div className="bg-accent text-on-accent rounded-panel-md p-xxl gap-md flex flex-col">
+          <div className="bg-knob rounded-header relative h-[200px] overflow-hidden">
+            <Image src="/web/bike.webp" alt="A delivery scooter" fill sizes="(max-width: 1024px) 100vw, 440px" className="object-contain" />
           </div>
-
-          <Screen
-            mode="dark"
-            className="rounded-panel-md p-xxl md:p-pad-card flex flex-col"
-          >
-            <div
-              data-theme="light"
-              className="bg-bg rounded-slot relative h-[200px] overflow-hidden md:h-[248px]"
-            >
-              <Image
-                src="/images/v4-pay.jpg"
-                alt="Paying on a phone"
-                fill
-                sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-contain"
-              />
-            </div>
-            <h2 className="text-card-title-small md:text-card-title text-cream mt-xxl">
-              Put your kitchen on Karrigo
-            </h2>
-            <p className="text-site-body text-cream/66 mt-md text-pretty">
-              You cook. We handle orders, riders and money. 15% commission,
-              nothing else — and we photograph your menu for free.
-            </p>
-            <div className="mt-auto pt-xxl">
-              <ButtonLink href="/partners/kitchen" variant="accent" size="site">
-                List your kitchen
-              </ButtonLink>
-            </div>
-          </Screen>
-
-          <div className="bg-cream text-on-accent rounded-panel-md p-xxl md:p-pad-card flex flex-col">
-            <div
-              data-theme="light"
-              className="bg-bg rounded-slot relative h-[200px] overflow-hidden md:h-[248px]"
-            >
-              <Image
-                src="/images/v5-store.jpg"
-                alt="A storefront icon"
-                fill
-                sizes="(max-width: 640px) 100vw, 33vw"
-                className="object-contain"
-              />
-            </div>
-            <h2 className="text-card-title-small md:text-card-title mt-xxl">
-              Sell your groceries on Karrigo
-            </h2>
-            <div className="text-site-body text-on-accent/74 mt-md flex flex-col gap-sm">
-              <span>
-                New customers nearby, without opening another branch.
-              </span>
-              <span>We list your products for you from your price list.</span>
-              <span>
-                <strong className="font-bold">10% commission</strong> on what
-                you sell. No sign-up fee. Weekly payouts to your bank.
-              </span>
-            </div>
-            <div className="mt-auto pt-xxl">
-              <ButtonLink href="/partners/store" variant="dark" size="site">
-                Register your store
-              </ButtonLink>
-            </div>
+          <h2 className="text-card-title-small">Ride with your own bike</h2>
+          <p className="text-site-body">Accept the trips you want and get paid per trip. Tips are 100% yours.</p>
+          <ButtonLink href="/partners/rider" variant="onAccent" size="site" className="mt-auto self-start">
+            Apply to ride
+          </ButtonLink>
+        </div>
+        <Screen mode="dark" className="rounded-panel-md p-xxl gap-md flex flex-col">
+          <div className="rounded-header relative h-[200px] overflow-hidden">
+            <Image src="/web/poundo.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 440px" className="object-cover" />
           </div>
+          <h2 className="text-card-title-small text-cream">Put your kitchen on Karrigo</h2>
+          <p className="text-site-body text-text/75">
+            You cook, we bring the customers and the riders.{" "}
+            <strong className="text-text font-bold">{commissionPercent.kitchen}% commission</strong>, no sign-up fee.
+          </p>
+          <ButtonLink href="/partners/kitchen" variant="accent" size="site" className="mt-auto self-start">
+            List your kitchen
+          </ButtonLink>
+        </Screen>
+        <div className="bg-cream text-on-accent rounded-panel-md p-xxl gap-md flex flex-col">
+          <div className="rounded-header relative h-[200px] overflow-hidden">
+            <Image
+              src="/images/fikri-rasyid-ezeC8-clZSs-unsplash.jpg"
+              alt="Shelves in a grocery store"
+              fill
+              sizes="(max-width: 1024px) 100vw, 440px"
+              className="object-cover"
+            />
+          </div>
+          <h2 className="text-card-title-small">Sell your groceries on Karrigo</h2>
+          <p className="text-site-body">
+            New customers across Makurdi, without opening another branch.{" "}
+            <strong className="font-bold">{commissionPercent.store}% commission</strong>, no sign-up fee.
+          </p>
+          <ButtonLink href="/partners/store" variant="onAccent" size="site" className="mt-auto self-start">
+            Register your store
+          </ButtonLink>
         </div>
       </section>
 
-      {/* FAQ — heading beside the list, not above it. */}
-      <section data-aos="rise" className="px-screen-x mx-auto max-w-[1240px] pt-section-sm md:pt-section">
-        <div className="gap-xxl grid items-start md:grid-cols-2 md:gap-gap-wide">
-          <div>
-            <h2 className="text-section-small md:text-section text-balance">
-              Things people ask us
-            </h2>
-            <p className="text-site-body text-text-secondary mt-lg max-w-[32ch]">
-              Anything else, call us — you reach a real person, not a
-              form.
-            </p>
-            <Link
-              href="/help"
-              className="text-site-button text-accent-text mt-lg inline-block"
-            >
-              Visit help &rarr;
-            </Link>
-          </div>
-
-          <FaqList />
+      <section data-aos="rise" className={cn(section, "gap-xxl grid grid-cols-1 items-start lg:grid-cols-[1fr_2fr]")}>
+        <div className="gap-md flex flex-col">
+          <h2 className={heading}>Things people ask us</h2>
+          <p className="text-site-body text-text-secondary">
+            Anything else? A real person in Makurdi answers
+            {support ? (
+              <>
+                {" — "}
+                <a href={support.href} className="text-accent-text font-bold underline">
+                  {support.label.toLowerCase()}
+                </a>
+              </>
+            ) : null}
+            .
+          </p>
+          <Link href="/help" className="text-accent-text text-site-button gap-xs inline-flex items-center">
+            Visit help <Icon name="arrow" />
+          </Link>
         </div>
+        <FaqList />
       </section>
 
-      {/* App CTA — copy beside a phone showing the feed and a live order. */}
-      <section data-aos="rise" className="px-screen-x pt-section-sm md:pt-section">
-        <Screen
-          mode="dark"
-          className="rounded-panel-lg gap-xxl md:gap-gap-wide p-xxl md:p-pad-panel mx-auto grid max-w-[1240px] items-center md:grid-cols-2"
-        >
-          <div className="min-w-0">
-            <Eyebrow tone="onDark">Download the app</Eyebrow>
-            <h2 className="text-panel-small md:text-panel text-cream mt-lg text-balance">
-              Karrigo, now in your pocket
-            </h2>
-            <p className="text-panel-body text-cream/65 mt-lg max-w-[38ch] text-pretty">
-              Order faster, save your landmarks, and get push notifications the
-              moment your rider leaves the kitchen.
-            </p>
-            <StoreButtons className="mt-xl" />
+      <section data-aos="rise" className={section}>
+        <Screen mode="dark" className="rounded-panel-lg p-xxl md:p-pad-panel gap-xxl grid grid-cols-1 items-center overflow-hidden lg:grid-cols-2">
+          <div className="gap-lg flex min-w-0 flex-col">
+            <Eyebrow tone="onDark">Get the app</Eyebrow>
+            <h2 className="text-panel-small md:text-panel text-cream text-balance">Food and groceries, one app.</h2>
+            <p className="text-panel-body text-text/75 max-w-[40ch]">Save your landmarks and follow your order live.</p>
+            <div className="gap-md flex flex-wrap items-center">
+              <a href={playStoreUrl} className="bg-knob text-on-accent rounded-chip text-site-button px-xl py-md">
+                Get it on Google Play
+              </a>
+              {appStoreUrl ? (
+                <a href={appStoreUrl} className="bg-knob text-on-accent rounded-chip text-site-button px-xl py-md">
+                  Download on the App Store
+                </a>
+              ) : (
+                <span className="bg-text/8 border-text/12 rounded-chip text-site-button text-text/66 px-xl py-md border">
+                  App Store: coming soon
+                </span>
+              )}
+            </div>
+            <div className="gap-lg hidden items-center md:flex">
+              <Image
+                src="/web/qr-play.svg"
+                alt="QR code to download Karrigo on Google Play"
+                width={96}
+                height={96}
+                unoptimized
+                className="bg-knob rounded-field p-xs"
+              />
+              <span className="text-site-label text-text/75 max-w-[24ch]">
+                On a laptop? Scan with your phone&rsquo;s camera to download.
+              </span>
+            </div>
           </div>
-          <div className="flex min-w-0 justify-center">
-            <AppPreviewPhone />
+          <div className="flex justify-center">
+            <Image
+              src="/web/phone-groceries.webp"
+              alt="The Karrigo app's groceries screen"
+              width={477}
+              height={940}
+              sizes="240px"
+              className="h-phone-short w-auto"
+            />
           </div>
         </Screen>
       </section>
 
-      {/* Closing CTA — the last word, in the fill colour, before the footer. */}
-      <section data-aos="rise" className="px-screen-x pt-section-sm pb-xxl md:pt-section md:pb-pad-page-end">
-        <div className="rounded-panel-lg bg-accent text-on-accent relative mx-auto max-w-[1240px] overflow-hidden p-xxl text-center md:p-[68px]">
-          <div
-            aria-hidden
-            className="bg-accent-warm/22 pointer-events-none absolute top-[-60px] left-[-60px] size-[220px] rounded-full"
-          />
-          <div
-            aria-hidden
-            className="bg-on-accent/8 pointer-events-none absolute right-[-70px] bottom-[-70px] size-[250px] rounded-full"
-          />
-          <h2 className="text-cta-small md:text-cta relative text-balance">
-            Hungry right now?
-          </h2>
-          <p className="text-panel-body text-on-accent/72 relative mx-auto mt-lg max-w-[44ch]">
-            Order in the browser — every order comes with a link you can send on
-            WhatsApp, so whoever is waiting at home can follow the rider too.
-          </p>
-          <div className="gap-sm relative mt-xxl flex flex-wrap justify-center">
-            <ButtonLink href="/signup" variant="onAccent" size="site">
-              Order now
+      <section data-aos="rise" className="max-w-page px-screen-x pt-lg mx-auto w-full">
+        <div className="bg-accent text-on-accent rounded-panel-lg px-xxl py-pad-panel gap-lg flex flex-col items-center text-center">
+          <h2 className="text-cta-small md:text-cta text-balance">Hungry, or out of provisions?</h2>
+          <p className="text-panel-body max-w-[46ch]">Order in your browser or the app, and follow your order to your gate.</p>
+          <div className="gap-sm flex flex-wrap justify-center">
+            <ButtonLink href="/kitchens" variant="onAccent" size="site">
+              Order food
             </ButtonLink>
-            <ButtonLink href="/kitchens" variant="accentMuted" size="site">
-              See all kitchens
+            <ButtonLink href="/stores" variant="accentMuted" size="site">
+              Shop groceries
             </ButtonLink>
           </div>
         </div>
